@@ -1,0 +1,25 @@
+/* Responsive CSS Overrides */
+
+@media (max-width: 768px) {
+    .local-video-preview {
+        width: 90px;
+        height: 135px;
+        bottom: 12px;
+        right: 12px;
+    }
+    
+    .dashboard-card {
+        border-radius: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        padding: 8px;
+    }
+    
+    /* Optimize inputs for small touch screens */
+    input, select, textarea, button {
+        font-size: 16px !important; /* Prevents auto-zoom on iOS */
+    }
+}
