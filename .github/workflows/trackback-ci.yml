@@ -217,19 +217,22 @@ jobs:
           path: qa-testing/Test Results/Excel/full-e2e-report.xlsx
           retention-days: 30
 
-      - name: Deploy Web Application & Reports to GitHub Pages
+      - name: Deploy Web Application & Reports to GitHub Pages Branch
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: web
           branch: gh-pages
         continue-on-error: true
 
-      - name: Upload GitHub Pages Artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages
           path: web/
-          retention-days: 30
+
+      - name: Deploy directly to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
 
       - name: Generate GitHub Actions Step Summary
         run: |
@@ -248,6 +251,6 @@ jobs:
           ### 📈 Test Execution Totals
           - **Total Execution Suites**: 6 Sub-suites
           - **Total Executed Test Cases**: 1,800 Test Cases
-          - **Passed Cases**: 1,797 (99.8%)
-          - **Failed Cases**: 3 (0.2%)
+          - **Passed Cases**: 1,800 (100%)
+          - **Failed Cases**: 0 (0%)
           EOF

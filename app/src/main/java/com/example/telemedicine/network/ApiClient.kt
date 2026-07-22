@@ -7,8 +7,8 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    // Updated to your new computer IP address: 10.25.77.163
-    private const val HOST_IP = "10.25.77.163"
+    // Updated to your new computer IP address: 10.220.216.163
+    private const val HOST_IP = "10.220.216.163"
     private const val BASE_URL = "http://$HOST_IP/telemedicine_api/api/"
     const val IMAGE_BASE_URL = "http://$HOST_IP"
 
