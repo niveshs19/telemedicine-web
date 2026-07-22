@@ -1,0 +1,63 @@
+/* Dashboard custom layouts and card configurations */
+
+.dashboard-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.02), 
+                0 8px 10px -6px rgba(0, 0, 0, 0.02),
+                0 0 0 1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 
+                0 10px 10px -5px rgba(0, 0, 0, 0.03);
+    transform: translateY(-2px);
+}
+
+/* Call Room Grid and overlay */
+.call-video-grid {
+    position: relative;
+    background-color: #1A1D24;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.local-video-preview {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 120px;
+    height: 180px;
+    background-color: #0f172a;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,255,255,0.2);
+    z-index: 10;
+}
+
+/* Status badge styles */
+.badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    letter-spacing: 0.05em;
+}
+
+.badge-pending {
+    background-color: #FFF7ED;
+    color: #EA580C;
+}
+
+.badge-approved {
+    background-color: #F0FDF4;
+    color: #16A34A;
+}
+
+.badge-rejected {
+    background-color: #FEF2F2;
+    color: #DC2626;
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Blue Rounded Background (Matches your photo precisely) -->
+    <path
+        android:fillColor="#29B6F6"
+        android:pathData="M100,25c40,0 75,0 75,40v70c0,40 -35,40 -75,40s-75,0 -75,-40v-70c0,-40 35,-40 75,-40z" />
+    
+    <!-- White Shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M100,65l-35,12v40c0,35 35,50 35,50s35,-15 35,-50v-40l-35,-12z" />
+    
+    <!-- Blue Cross inside white shield -->
+    <path
+        android:fillColor="#29B6F6"
+        android:pathData="M108,105h-6v-6h-4v6h-6v4h6v6h4v-6h6v-4z" />
+</vector>

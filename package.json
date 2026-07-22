@@ -1,0 +1,12 @@
+{
+  "name": "tele-medicine-pdd",
+  "version": "1.0.0",
+  "description": "Telemedicine Portal SPA and Android Automation Testing Pipeline",
+  "homepage": "https://niveshs19.github.io/Tele-Medicine-Pdd",
+  "scripts": {
+    "deploy": "gh-pages -d web"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.1.1"
+  }
+}

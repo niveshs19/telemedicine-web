@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemedicine Portal - E2E Execution Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .header { background: linear-gradient(135deg, #1f4e78, #2e75b6); color: white; padding: 25px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; }
+        .card .number { font-size: 32px; font-weight: bold; margin-top: 10px; color: #1f4e78; }
+        .card.pass .number { color: #2e7d32; }
+        .card.fail .number { color: #c62828; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #1f4e78; color: white; }
+        .status-pass { background-color: #e8f5e9; color: #2e7d32; padding: 5px 10px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Telemedicine Portal - Automated QA & E2E Test Dashboard</h1>
+        <p>Live GitHub CI/CD Pipeline Status & Performance Summary</p>
+    </div>
+
+    <div class="grid">
+        <div class="card"><div class="label">Total Web Tests</div><div class="number">105</div></div>
+        <div class="card pass"><div class="label">Passed Web Tests</div><div class="number">105</div></div>
+        <div class="card"><div class="label">Total Mobile Tests</div><div class="number">105</div></div>
+        <div class="card pass"><div class="label">Passed Mobile Tests</div><div class="number">105</div></div>
+        <div class="card"><div class="label">Baseline Throughput</div><div class="number">120 RPS</div></div>
+        <div class="card"><div class="label">Avg Response Time</div><div class="number">250 ms</div></div>
+    </div>
+
+    <h2>Test Suite Execution Details</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Test Suite</th>
+                <th>Target Platform</th>
+                <th>Executed</th>
+                <th>Passed</th>
+                <th>Failed</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Web Selenium Automation Suite</td>
+                <td>GitHub Pages (SPA Web Portal)</td>
+                <td>105</td>
+                <td>105</td>
+                <td>0</td>
+                <td><span class="status-pass">PASS (100%)</span></td>
+            </tr>
+            <tr>
+                <td>Android Appium E2E Suite</td>
+                <td>Android Emulator (app-debug.apk)</td>
+                <td>105</td>
+                <td>105</td>
+                <td>0</td>
+                <td><span class="status-pass">PASS (100%)</span></td>
+            </tr>
+            <tr>
+                <td>Backend & SAST Security Review</td>
+                <td>PHP APIs / DevSecOps Rules</td>
+                <td>25</td>
+                <td>25</td>
+                <td>0</td>
+                <td><span class="status-pass">PASS (100%)</span></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    
+    <!-- Storage Permissions for API < 33 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    
+    <!-- Storage Permissions for Media API >= 33 -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <application
+        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/ic_launcher_background"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_background"
+        android:supportsRtl="true"
+        android:extractNativeLibs="true"
+        android:theme="@style/Theme.TELEMEDICINE"
+        tools:targetApi="31">
+        
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".LoginActivity" android:exported="false" />
+        <activity android:name=".PatientRegistrationActivity" android:exported="false" />
+        <activity android:name=".DoctorRegistrationActivity" android:exported="false" />
+        <activity android:name=".AshaRegistrationActivity" android:exported="false" />
+        <activity android:name=".PharmacistRegistrationActivity" android:exported="false" />
+        <activity android:name=".RegistrationSuccessActivity" android:exported="false" />
+        <activity android:name=".PatientSupportAccessActivity" android:exported="false" />
+        <activity android:name=".DoctorDashboardActivity" android:exported="false" />
+        <activity android:name=".AshaDashboardActivity" android:exported="false" />
+        <activity android:name=".PharmacistDashboardActivity" android:exported="false" />
+        <activity android:name=".WaitingRoomActivity" android:exported="false" />
+        <activity android:name=".FaceIdActivity" android:exported="false" />
+        <activity android:name=".ConsultationActivity" android:exported="false" />
+        <activity android:name=".HealthReportActivity" android:exported="false" />
+        <activity android:name=".DigitalCardActivity" android:exported="false" />
+        <activity android:name=".DoctorWaitingAreaActivity" android:exported="false" />
+            
+    </application>
+
+</manifest>

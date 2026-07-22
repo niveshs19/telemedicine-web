@@ -1,0 +1,58 @@
+name: E2E Functional Testing and Deployment Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Source Code
+      uses: actions/checkout@v3
+
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Setup PHP Server
+      run: |
+        # Start a local PHP server targeting the root workspace directory
+        php -S 127.0.0.1:8080 -t . &
+        sleep 3
+        # Quick validation of local environment
+        curl -s -I http://127.0.0.1:8080/web/index.html | grep "HTTP"
+
+    - name: Setup Google Chrome
+      uses: browser-actions/setup-chrome@latest
+      with:
+        chrome-version: stable
+
+    - name: Execute Selenium E2E Tests
+      run: |
+        cd qa-testing
+        mvn clean test -DbaseUrl=http://127.0.0.1:8080/web/index.html -Dbrowser=chrome -Dheadless=true
+
+    - name: Upload Test Automation Artifacts
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-execution-reports
+        path: qa-testing/Test Results/
+
+    - name: Publish Action Execution Summary
+      if: always()
+      run: |
+        if [ -f "qa-testing/Test Results/Summary/summary.md" ]; then
+          cat "qa-testing/Test Results/Summary/summary.md" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "# E2E Tests Finished" >> $GITHUB_STEP_SUMMARY
+          echo "Automation results summary not found." >> $GITHUB_STEP_SUMMARY
+        fi
