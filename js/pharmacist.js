@@ -141,7 +141,7 @@ export const PharmacistDashboard = ({ navigate, setGlobalState, globalState }) =
                                 ${orders.map(ord => html`
                                     <div key=${ord.id} class="border border-gray-100 rounded-2xl p-5 flex items-center justify-between">
                                         <div>
-                                            <h4 class="font-bold text-gray-800">${ord.patient_name}</h4>
+                                            <h4 class="font-bold text-gray-800">${ord.patient_name} <span class="text-xs text-primary font-semibold ml-2">(Patient ID: ${ord.requester_id || 'N/A'})</span></h4>
                                             <p class="text-xs text-gray-500 mt-1">Prescription: ${ord.medicines}</p>
                                             <span class=${`badge mt-2 inline-block ${ord.status === 'Confirmed' ? 'badge-approved' : 'badge-pending'}`}>${ord.status}</span>
                                         </div>

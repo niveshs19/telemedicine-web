@@ -21,8 +21,8 @@ const SplashScreen = () => {
 
     return html`
         <div class="flex flex-col items-center justify-center min-h-screen bg-white animate-fade-in p-6">
-            <div class="w-24 h-24 bg-primary rounded-3xl flex items-center justify-center shadow-lg shadow-blue-100 animate-bounce mb-8">
-                <i data-lucide="shield" class="w-14 h-14 text-white"></i>
+            <div class="w-24 h-24 rounded-3xl flex items-center justify-center shadow-lg shadow-blue-200 overflow-hidden bg-white border-2 border-blue-100 animate-bounce mb-8">
+                <img src="assets/images/logo.png" class="w-full h-full object-cover" alt="Telemedicine Logo" />
             </div>
             <h1 class="text-3xl font-extrabold text-gray-800 tracking-tight">Telemedicine App</h1>
             <p class="text-sm text-gray-400 mt-2 font-medium">Your Health, Just One Connect Away</p>

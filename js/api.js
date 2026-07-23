@@ -1,8 +1,45 @@
 // Central API communication module
 
-export const HOST_IP = window.location.hostname || "10.25.77.163";
-export const API_BASE_URL = `http://${HOST_IP}/telemedicine_api/api/`;
-export const IMAGE_BASE_URL = `http://${HOST_IP}`;
+export const getHostIp = () => {
+    const savedIp = localStorage.getItem('custom_server_ip');
+    if (savedIp && savedIp.trim()) {
+        return savedIp.trim();
+    }
+    const hostname = window.location.hostname;
+    if (hostname && hostname.trim() && !hostname.includes('vercel.app') && !hostname.includes('github.io')) {
+        return hostname;
+    }
+    // Default fallback IP
+    return '10.220.216.163';
+};
+
+export const setCustomServerIp = (ip) => {
+    if (ip && ip.trim()) {
+        localStorage.setItem('custom_server_ip', ip.trim());
+    } else {
+        localStorage.removeItem('custom_server_ip');
+    }
+};
+
+export const getApiBaseUrl = () => {
+    const host = getHostIp();
+    if (host.startsWith('http://') || host.startsWith('https://')) {
+        return host.endsWith('/') ? `${host}telemedicine_api/api/` : `${host}/telemedicine_api/api/`;
+    }
+    return `http://${host}/telemedicine_api/api/`;
+};
+
+export const getImageBaseUrl = () => {
+    const host = getHostIp();
+    if (host.startsWith('http://') || host.startsWith('https://')) {
+        return host;
+    }
+    return `http://${host}`;
+};
+
+export const HOST_IP = getHostIp();
+export const API_BASE_URL = getApiBaseUrl();
+export const IMAGE_BASE_URL = getImageBaseUrl();
 
 export const UserRole = {
     PATIENT: 'PATIENT',
@@ -23,7 +60,8 @@ export const SPECIALTIES = [
 export const apiPost = async (endpoint, data, token = null) => {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const baseUrl = getApiBaseUrl();
+    const response = await fetch(`${baseUrl}${endpoint}`, {
         method: 'POST',
         headers,
         body: JSON.stringify(data)
@@ -37,7 +75,8 @@ export const apiPost = async (endpoint, data, token = null) => {
 export const apiGet = async (endpoint, token = null) => {
     const headers = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const baseUrl = getApiBaseUrl();
+    const response = await fetch(`${baseUrl}${endpoint}`, {
         method: 'GET',
         headers
     });
@@ -50,7 +89,8 @@ export const apiGet = async (endpoint, token = null) => {
 export const apiUpload = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    const response = await fetch(`${API_BASE_URL}upload_document.php`, {
+    const baseUrl = getApiBaseUrl();
+    const response = await fetch(`${baseUrl}upload_document.php`, {
         method: 'POST',
         body: formData
     });

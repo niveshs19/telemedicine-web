@@ -1,5 +1,5 @@
 import htm from 'https://unpkg.com/htm?module';
-import { apiPost, apiUpload, UserRole, SPECIALTIES } from './api.js';
+import { apiPost, apiUpload, getHostIp, setCustomServerIp, getApiBaseUrl, UserRole, SPECIALTIES } from './api.js';
 import { validateEmail, validatePhone, validateAadhar, validatePassword } from './validation.js';
 
 const html = htm.bind(window.React.createElement);
@@ -11,6 +11,15 @@ export const LoginScreen = ({ navigate, role, setGlobalState, globalState }) => 
     const [password, setPassword] = useState('');
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [showIpConfig, setShowIpConfig] = useState(false);
+    const [customIpInput, setCustomIpInput] = useState(getHostIp());
+
+    const handleSaveServerIp = (e) => {
+        e.preventDefault();
+        setCustomServerIp(customIpInput);
+        alert(`Server target updated to: ${getApiBaseUrl()}`);
+        setShowIpConfig(false);
+    };
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -42,7 +51,7 @@ export const LoginScreen = ({ navigate, role, setGlobalState, globalState }) => 
                 alert(response.message || "Invalid credentials.");
             }
         } catch (e) {
-            alert("Network connection error. Check your server status.");
+            alert(`Connection Error: Unable to connect to server at ${getApiBaseUrl()}.\n\nEnsure XAMPP Apache is running and Wi-Fi IP is reachable.`);
         } finally {
             setLoading(false);
         }
@@ -52,10 +61,38 @@ export const LoginScreen = ({ navigate, role, setGlobalState, globalState }) => 
 
     return html`
         <div class="w-full max-w-md bg-white rounded-3xl p-8 shadow-xl shadow-gray-100 animate-fade-in">
-            <button onClick=${() => navigate('role_selection')} class="text-primary font-medium flex items-center mb-6">
-                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Change Role
-            </button>
+            <div class="flex items-center justify-between mb-6">
+                <button onClick=${() => navigate('role_selection')} class="text-primary font-medium flex items-center">
+                    <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Change Role
+                </button>
+                <button onClick=${() => setShowIpConfig(!showIpConfig)} class="text-xs text-gray-500 hover:text-primary flex items-center font-medium bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-all">
+                    <i data-lucide="settings" class="w-3.5 h-3.5 mr-1"></i> Server IP
+                </button>
+            </div>
             
+            ${showIpConfig ? html`
+                <div class="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-2xl animate-fade-in text-left">
+                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Backend Server IP Settings</h4>
+                    <form onSubmit=${handleSaveServerIp} class="space-y-3">
+                        <input 
+                            type="text" 
+                            value=${customIpInput} 
+                            onChange=${e => setCustomIpInput(e.target.value)} 
+                            placeholder="e.g. 10.220.216.163" 
+                            class="w-full bg-white border border-blue-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none"
+                        />
+                        <div class="flex gap-2">
+                            <button type="submit" class="flex-1 bg-primary text-white text-xs font-bold py-2 rounded-xl hover:bg-blue-500">
+                                Save Target
+                            </button>
+                            <button type="button" onClick=${() => { setCustomServerIp(''); setCustomIpInput(getHostIp()); setShowIpConfig(false); }} class="bg-gray-200 text-gray-700 text-xs font-bold px-3 py-2 rounded-xl hover:bg-gray-300">
+                                Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            ` : null}
+
             <div class="text-center mb-8">
                 <div class="w-16 h-16 bg-primary rounded-xl flex items-center justify-center shadow-md shadow-blue-100 mx-auto mb-4">
                     <i data-lucide="shield" class="w-10 h-10 text-white"></i>

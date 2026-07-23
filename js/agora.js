@@ -25,17 +25,19 @@ export const joinCall = async ({
 
         client.on("user-published", async (user, mediaType) => {
             await client.subscribe(user, mediaType);
-            onStatusChange("Doctor connected");
+            onStatusChange("Connected");
 
             if (mediaType === "video") {
                 const remoteContainer = document.getElementById(remoteContainerId);
                 if (remoteContainer) {
                     remoteContainer.innerHTML = "";
                     const playerDiv = document.createElement("div");
+                    playerDiv.id = `remote-player-${user.uid}`;
                     playerDiv.style.width = "100%";
                     playerDiv.style.height = "100%";
+                    playerDiv.style.objectFit = "cover";
                     remoteContainer.appendChild(playerDiv);
-                    user.videoTrack.play(playerDiv);
+                    user.videoTrack.play(playerDiv.id);
                 }
             }
             if (mediaType === "audio") {
@@ -49,6 +51,9 @@ export const joinCall = async ({
             if (remoteContainer) {
                 remoteContainer.innerHTML = `<p class="text-white/60">Participant camera feed</p>`;
             }
+        });
+
+        client.on("user-left", (user) => {
             onRemoteUserOffline();
         });
 
@@ -57,17 +62,36 @@ export const joinCall = async ({
         onStatusChange("Successfully joined channel");
 
         // Create local tracks
-        localTracks.audioTrack = await window.AgoraRTC.createMicrophoneAudioTrack();
+        try {
+            localTracks.audioTrack = await window.AgoraRTC.createMicrophoneAudioTrack();
+        } catch (aErr) {
+            console.warn("Microphone access warning:", aErr);
+        }
+
         if (isVideoCall) {
-            localTracks.videoTrack = await window.AgoraRTC.createCameraVideoTrack();
-            const localContainer = document.getElementById(localContainerId);
-            if (localContainer) {
-                localContainer.innerHTML = "";
-                localTracks.videoTrack.play(localContainer);
+            try {
+                localTracks.videoTrack = await window.AgoraRTC.createCameraVideoTrack();
+                const localContainer = document.getElementById(localContainerId);
+                if (localContainer) {
+                    localContainer.innerHTML = "";
+                    localTracks.videoTrack.play(localContainer);
+                }
+                const tracksToPublish = [];
+                if (localTracks.audioTrack) tracksToPublish.push(localTracks.audioTrack);
+                if (localTracks.videoTrack) tracksToPublish.push(localTracks.videoTrack);
+                if (tracksToPublish.length > 0) {
+                    await client.publish(tracksToPublish);
+                }
+            } catch (vErr) {
+                console.warn("Camera acquisition error:", vErr);
+                if (localTracks.audioTrack) {
+                    await client.publish([localTracks.audioTrack]);
+                }
             }
-            await client.publish([localTracks.audioTrack, localTracks.videoTrack]);
         } else {
-            await client.publish([localTracks.audioTrack]);
+            if (localTracks.audioTrack) {
+                await client.publish([localTracks.audioTrack]);
+            }
         }
         return true;
     } catch (e) {
