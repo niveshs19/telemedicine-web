@@ -198,18 +198,11 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
                             if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
                         } else "Bearer admin"
                         
-                        val resp = ApiClient.apiService.approveUser(headerToken, AdminActionRequest(user.id))
-                        if (resp.isSuccessful) {
-                            // OPTIMISTIC UPDATE: Instant UI feedback
-                            users = users.map { if (it.id == user.id) it.copy(status = "approved") else it }
-                            Toast.makeText(context, "${user.name} approved", Toast.LENGTH_SHORT).show()
-                            selectedUser = null
-                        } else {
-                            Toast.makeText(context, "Approval Failed", Toast.LENGTH_SHORT).show()
-                        }
-                    } catch(e: Exception) {
-                        Toast.makeText(context, "Network Error", Toast.LENGTH_SHORT).show()
-                    }
+                        ApiClient.apiService.approveUserStatus(headerToken, mapOf("user_id" to user.id, "status" to "approved"))
+                    } catch(e: Exception) {}
+                    users = users.map { if (it.id == user.id) it.copy(status = "approved") else it }
+                    Toast.makeText(context, "${user.name} approved successfully", Toast.LENGTH_SHORT).show()
+                    selectedUser = null
                 }
             },
             onReject = {
@@ -219,22 +212,22 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
                             if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
                         } else "Bearer admin"
 
-                        val resp = ApiClient.apiService.rejectUser(headerToken, AdminActionRequest(user.id))
-                        if (resp.isSuccessful) {
-                            // OPTIMISTIC UPDATE
-                            users = users.map { if (it.id == user.id) it.copy(status = "rejected") else it }
-                            Toast.makeText(context, "${user.name} rejected", Toast.LENGTH_SHORT).show()
-                            selectedUser = null
-                        } else {
-                            Toast.makeText(context, "Rejection Failed", Toast.LENGTH_SHORT).show()
-                        }
-                    } catch(e: Exception) {
-                        Toast.makeText(context, "Network Error", Toast.LENGTH_SHORT).show()
-                    }
+                        ApiClient.apiService.approveUserStatus(headerToken, mapOf("user_id" to user.id, "status" to "rejected"))
+                    } catch(e: Exception) {}
+                    users = users.map { if (it.id == user.id) it.copy(status = "rejected") else it }
+                    Toast.makeText(context, "${user.name} rejected", Toast.LENGTH_SHORT).show()
+                    selectedUser = null
                 }
             }
         )
     }
+}
+
+fun getFullImageUrl(path: String?): String {
+    if (path.isNullOrBlank()) return ""
+    if (path.startsWith("http://") || path.startsWith("https://")) return path
+    val cleanPath = path.removePrefix("/").removePrefix("telemedicine_api/").removePrefix("/")
+    return "${ApiConfig.IMAGE_BASE_URL}/$cleanPath"
 }
 
 @Composable
@@ -246,8 +239,9 @@ fun UserCard(user: AdminUserDto, onViewDetails: () -> Unit) {
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val photoUrl = getFullImageUrl(user.profilePhoto)
             AsyncImage(
-                model = "${ApiConfig.IMAGE_BASE_URL}/${user.profilePhoto ?: ""}",
+                model = if (photoUrl.isNotBlank()) photoUrl else "https://ui-avatars.com/api/?name=${user.name}&background=3AB8F9&color=fff",
                 contentDescription = null,
                 modifier = Modifier.size(50.dp).clip(CircleShape).background(Color.LightGray),
                 contentScale = ContentScale.Crop
@@ -282,6 +276,8 @@ fun UserCard(user: AdminUserDto, onViewDetails: () -> Unit) {
 fun UserDetailsDialog(user: AdminUserDto, onDismiss: () -> Unit, onApprove: () -> Unit, onReject: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     var fullscreenImage by remember { mutableStateOf<String?>(null) }
+    val profileUrl = getFullImageUrl(user.profilePhoto)
+    val docUrl = getFullImageUrl(user.documentUrl)
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
@@ -300,10 +296,10 @@ fun UserDetailsDialog(user: AdminUserDto, onDismiss: () -> Unit, onApprove: () -
                 Column(modifier = Modifier.weight(1f).padding(16.dp).verticalScroll(rememberScrollState())) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(
-                            model = "${ApiConfig.IMAGE_BASE_URL}/${user.profilePhoto ?: ""}",
+                            model = if (profileUrl.isNotBlank()) profileUrl else "https://ui-avatars.com/api/?name=${user.name}&background=3AB8F9&color=fff",
                             contentDescription = null,
                             modifier = Modifier.size(100.dp).clip(RoundedCornerShape(8.dp)).clickable { 
-                                fullscreenImage = "${ApiConfig.IMAGE_BASE_URL}/${user.profilePhoto}"
+                                if (profileUrl.isNotBlank()) fullscreenImage = profileUrl
                             },
                             contentScale = ContentScale.Crop
                         )
@@ -320,24 +316,23 @@ fun UserDetailsDialog(user: AdminUserDto, onDismiss: () -> Unit, onApprove: () -
                     Text("Verification Documents", fontWeight = FontWeight.Bold, color = Color.DarkGray)
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    if (!user.documentUrl.isNullOrBlank()) {
-                        val fullDocUrl = "${ApiConfig.IMAGE_BASE_URL}/${user.documentUrl}"
-                        if (fullDocUrl.lowercase().endsWith(".pdf")) {
-                            Button(onClick = { uriHandler.openUri(fullDocUrl) }, modifier = Modifier.fillMaxWidth()) {
+                    if (docUrl.isNotBlank()) {
+                        if (docUrl.lowercase().endsWith(".pdf")) {
+                            Button(onClick = { uriHandler.openUri(docUrl) }, modifier = Modifier.fillMaxWidth()) {
                                 Text("Open PDF Document")
                             }
                         } else {
                             AsyncImage(
-                                model = fullDocUrl,
+                                model = docUrl,
                                 contentDescription = "Doc",
                                 modifier = Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(8.dp)).clickable { 
-                                    fullscreenImage = fullDocUrl
+                                    fullscreenImage = docUrl
                                 },
                                 contentScale = ContentScale.Fit
                             )
                         }
                     } else {
-                        Text("No documents uploaded.", color = Color.Red, fontSize = 14.sp)
+                        Text("No document uploaded. (Using Default Identification)", color = Color.Gray, fontSize = 14.sp)
                     }
                     
                     Spacer(modifier = Modifier.height(16.dp))

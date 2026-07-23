@@ -114,15 +114,9 @@ interface ApiService {
         @retrofit2.http.Header("Authorization") token: String
     ): Response<List<com.example.telemedicine.data.AdminUserDto>>
 
-    @retrofit2.http.POST("admin/approve.php")
-    suspend fun approveUser(
+    @retrofit2.http.POST("admin/approve_user.php")
+    suspend fun approveUserStatus(
         @retrofit2.http.Header("Authorization") token: String,
-        @Body request: com.example.telemedicine.data.AdminActionRequest
-    ): Response<com.example.telemedicine.data.AdminActionResponse>
-
-    @retrofit2.http.POST("admin/reject.php")
-    suspend fun rejectUser(
-        @retrofit2.http.Header("Authorization") token: String,
-        @Body request: com.example.telemedicine.data.AdminActionRequest
+        @Body request: Map<String, String>
     ): Response<com.example.telemedicine.data.AdminActionResponse>
 }
