@@ -21,9 +21,15 @@ sealed class Screen(val route: String) {
     object SendMedicine : Screen("send_medicine")
     
     object EducationVideoList : Screen("video_list/{category}") {
-        fun createRoute(category: String) = "video_list/$category"
+        fun createRoute(category: String): String {
+            val encoded = try { java.net.URLEncoder.encode(category, "UTF-8") } catch(e: Exception) { category }
+            return "video_list/$encoded"
+        }
     }
     object EducationVideoPlayer : Screen("video_player/{videoUrl}") {
-        fun createRoute(videoUrl: String) = "video_player/$videoUrl"
+        fun createRoute(videoUrl: String): String {
+            val encoded = try { java.net.URLEncoder.encode(videoUrl, "UTF-8") } catch(e: Exception) { videoUrl }
+            return "video_player/$encoded"
+        }
     }
 }

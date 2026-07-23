@@ -335,7 +335,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 composable(Screen.EducationVideoList.route) { backStackEntry ->
-                    val categoryName = backStackEntry.arguments?.getString("category") ?: ""
+                    val rawCat = backStackEntry.arguments?.getString("category") ?: ""
+                    val categoryName = try { java.net.URLDecoder.decode(rawCat, "UTF-8") } catch (e: Exception) { rawCat }
                     VideoListScreen(
                         categoryName = categoryName,
                         onVideoSelected = { url -> navController.navigate(Screen.EducationVideoPlayer.createRoute(url)) },
@@ -344,7 +345,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 composable(Screen.EducationVideoPlayer.route) { backStackEntry ->
-                    val videoUrl = backStackEntry.arguments?.getString("videoUrl") ?: ""
+                    val rawUrl = backStackEntry.arguments?.getString("videoUrl") ?: ""
+                    val videoUrl = try { java.net.URLDecoder.decode(rawUrl, "UTF-8") } catch (e: Exception) { rawUrl }
                     VideoPlayerScreen(videoUrl = videoUrl, onBack = { navController.popBackStack() })
                 }
             }

@@ -4,15 +4,22 @@ import { apiGet, apiPost, SPECIALTIES } from './api.js';
 const html = htm.bind(window.React.createElement);
 const { useState, useEffect } = window.React;
 
-const VIDEO_CATEGORIES = ["General Health", "Nutrition", "Yoga & Fitness", "Mental Wellness"];
+const VIDEO_CATEGORIES = ["Wound Care", "CPR Basics", "Managing Burns", "Preventive Health"];
 const VIDEOS = [
-    { id: "1", title: "Daily Exercises for General Fitness", category: "General Health", duration: "10 mins", url: "https://www.w3schools.com/html/mov_bbb.mp4" },
-    { id: "2", title: "Understanding Diabetes & Blood Pressure", category: "General Health", duration: "15 mins", url: "https://www.w3schools.com/html/mov_bbb.mp4" },
-    { id: "3", title: "Balanced Nutrition and Daily Diet", category: "Nutrition", duration: "8 mins", url: "https://www.w3schools.com/html/movie.mp4" },
-    { id: "4", title: "Importance of Vitamins in Children", category: "Nutrition", duration: "12 mins", url: "https://www.w3schools.com/html/movie.mp4" },
-    { id: "5", title: "Morning Yoga for Stress Relief", category: "Yoga & Fitness", duration: "14 mins", url: "https://www.w3schools.com/html/mov_bbb.mp4" },
-    { id: "6", title: "Meditation and Mindfulness for Anxiety", category: "Mental Wellness", duration: "11 mins", url: "https://www.w3schools.com/html/movie.mp4" },
+    { id: "1", title: "How to Clean & Care for a Wound", category: "Wound Care", duration: "02:15", url: "https://www.youtube.com/watch?v=S9V0X2Xp_pw" },
+    { id: "2", title: "Wound Dressing & Bandaging Tutorial", category: "Wound Care", duration: "05:20", url: "https://www.youtube.com/watch?v=4k5pms_S63M" },
+    { id: "3", title: "Hands-Only CPR Technique", category: "CPR Basics", duration: "02:45", url: "https://www.youtube.com/watch?v=M4ACYp75mjU" },
+    { id: "4", title: "Adult CPR First Aid Step-by-Step", category: "CPR Basics", duration: "03:30", url: "https://www.youtube.com/watch?v=-YqkOcpXCEw" },
+    { id: "5", title: "First Aid & Emergency Treatment for Burns", category: "Managing Burns", duration: "03:15", url: "https://www.youtube.com/watch?v=O1K_HeCQY_E" },
+    { id: "6", title: "Preventive Health & Hygiene Guide", category: "Preventive Health", duration: "05:00", url: "https://www.youtube.com/watch?v=xO_u1kHjJkQ" },
 ];
+
+const getEmbedUrl = (url) => {
+    if (!url) return '';
+    if (url.includes('watch?v=')) return url.replace('watch?v=', 'embed/');
+    if (url.includes('youtu.be/')) return url.replace('youtu.be/', 'youtube.com/embed/');
+    return url;
+};
 
 // 1. PATIENT DASHBOARD COMPONENT
 export const PatientDashboard = ({ navigate, setGlobalState, globalState }) => {
@@ -139,7 +146,11 @@ export const PatientDashboard = ({ navigate, setGlobalState, globalState }) => {
                             </button>
                         </div>
                         <div class="bg-black aspect-video">
-                            <video src=${selectedVideo.url} controls autoPlay class="w-full h-full"></video>
+                            ${selectedVideo.url.includes('youtube') || selectedVideo.url.includes('youtu.be') ? html`
+                                <iframe src=${`${getEmbedUrl(selectedVideo.url)}?autoplay=1`} class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            ` : html`
+                                <video src=${selectedVideo.url} controls autoPlay class="w-full h-full"></video>
+                            `}
                         </div>
                     </div>
                 </div>
