@@ -31,6 +31,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.telemedicine.data.PharmacyOrder
 
+val primaryBlue = Color(0xFF3AB8F9)
+val bgColor = Color(0xFFF4F7F9)
+val inputBg = Color(0xFFF0F3F5)
+
 data class UploadState(
     var bitmap: Bitmap? = null,
     var uri: Uri? = null

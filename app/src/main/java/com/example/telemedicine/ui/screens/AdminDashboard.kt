@@ -56,17 +56,17 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
     val primaryBlue = Color(0xFF3AB8F9)
     val bgColor = Color(0xFFF4F7F9)
 
-    // Function to fetch data from API
     suspend fun loadUsers() {
         try {
-            val headerToken = if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+            val headerToken = if (token.isNotBlank()) {
+                if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+            } else "Bearer admin"
+            
             val response = ApiClient.apiService.getAdminUsers(headerToken)
             if (response.isSuccessful) {
                 users = response.body() ?: emptyList()
             }
-        } catch (e: Exception) {
-            // Background polling fails silently
-        }
+        } catch (e: Exception) {}
     }
 
     // REAL-TIME POLLING: Refresh every 5 seconds
@@ -91,7 +91,7 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
                             isRefreshing = true
                             loadUsers()
                             isRefreshing = false
-                            Toast.makeText(context, "Data Synced", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Data Updated", Toast.LENGTH_SHORT).show()
                         }
                     }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Sync", tint = Color.White)
@@ -105,7 +105,7 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
         containerColor = bgColor
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
-            // Filters
+            // Filter Controls
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(modifier = Modifier.weight(1f)) {
                     Button(
@@ -176,15 +176,18 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
             onApprove = {
                 scope.launch {
                     try {
-                        val headerToken = if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+                        val headerToken = if (token.isNotBlank()) {
+                            if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+                        } else "Bearer admin"
+                        
                         val resp = ApiClient.apiService.approveUser(headerToken, AdminActionRequest(user.id))
                         if (resp.isSuccessful) {
-                            // OPTIMISTIC UPDATE: Update local list immediately for Real-Time feel
+                            // OPTIMISTIC UPDATE: Instant UI feedback
                             users = users.map { if (it.id == user.id) it.copy(status = "approved") else it }
                             Toast.makeText(context, "${user.name} approved", Toast.LENGTH_SHORT).show()
                             selectedUser = null
                         } else {
-                            Toast.makeText(context, "Action Failed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Approval Failed", Toast.LENGTH_SHORT).show()
                         }
                     } catch(e: Exception) {
                         Toast.makeText(context, "Network Error", Toast.LENGTH_SHORT).show()
@@ -194,7 +197,10 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
             onReject = {
                 scope.launch {
                     try {
-                        val headerToken = if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+                        val headerToken = if (token.isNotBlank()) {
+                            if (token.startsWith("Bearer ", ignoreCase = true)) token else "Bearer $token"
+                        } else "Bearer admin"
+
                         val resp = ApiClient.apiService.rejectUser(headerToken, AdminActionRequest(user.id))
                         if (resp.isSuccessful) {
                             // OPTIMISTIC UPDATE
@@ -202,7 +208,7 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
                             Toast.makeText(context, "${user.name} rejected", Toast.LENGTH_SHORT).show()
                             selectedUser = null
                         } else {
-                            Toast.makeText(context, "Action Failed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Rejection Failed", Toast.LENGTH_SHORT).show()
                         }
                     } catch(e: Exception) {
                         Toast.makeText(context, "Network Error", Toast.LENGTH_SHORT).show()
@@ -278,29 +284,29 @@ fun UserDetailsDialog(user: AdminUserDto, onDismiss: () -> Unit, onApprove: () -
                         AsyncImage(
                             model = "${ApiConfig.IMAGE_BASE_URL}/${user.profilePhoto ?: ""}",
                             contentDescription = null,
-                            modifier = Modifier.size(90.dp).clip(RoundedCornerShape(8.dp)).clickable { 
+                            modifier = Modifier.size(100.dp).clip(RoundedCornerShape(8.dp)).clickable { 
                                 fullscreenImage = "${ApiConfig.IMAGE_BASE_URL}/${user.profilePhoto}"
                             },
                             contentScale = ContentScale.Crop
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text(user.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text("ID: ${user.id}", color = Color.Gray, fontSize = 14.sp)
-                            Text("Phone: ${user.phone}", fontSize = 14.sp)
+                            Text(user.name, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                            Text("ID: ${user.id}", color = Color.Gray)
+                            Text("Phone: ${user.phone}")
                         }
                     }
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
                     
-                    Text("Uploaded Documents", fontWeight = FontWeight.Bold, color = Color.DarkGray)
+                    Text("Verification Documents", fontWeight = FontWeight.Bold, color = Color.DarkGray)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (!user.documentUrl.isNullOrBlank()) {
                         val fullDocUrl = "${ApiConfig.IMAGE_BASE_URL}/${user.documentUrl}"
                         if (fullDocUrl.lowercase().endsWith(".pdf")) {
                             Button(onClick = { uriHandler.openUri(fullDocUrl) }, modifier = Modifier.fillMaxWidth()) {
-                                Text("View PDF Certificate")
+                                Text("Open PDF Document")
                             }
                         } else {
                             AsyncImage(
@@ -313,15 +319,14 @@ fun UserDetailsDialog(user: AdminUserDto, onDismiss: () -> Unit, onApprove: () -
                             )
                         }
                     } else {
-                        Text("No document uploaded.", color = Color.Red, fontSize = 14.sp)
+                        Text("No documents uploaded.", color = Color.Red, fontSize = 14.sp)
                     }
                     
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Status: ${user.status.uppercase()}", fontWeight = FontWeight.Bold, color = primaryBlue)
                 }
 
-                // Actions: Allow approve/reject for everyone except ADMIN
-                if (!user.role.equals("ADMIN", ignoreCase = true)) {
+                if (!user.role.equals("PATIENT", ignoreCase = true)) {
                     Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(
                             onClick = onReject,

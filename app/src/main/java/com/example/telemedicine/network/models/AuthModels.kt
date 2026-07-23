@@ -46,12 +46,14 @@ data class LoginRequest(
 
 data class ForgotPasswordRequest(
     val role: String,
-    val id: String
+    val id: String // This serves as email or user ID
 )
 
 data class ForgotPasswordResponse(
     val message: String,
-    val success: Boolean
+    val success: Boolean,
+    val otp: String? = null,
+    val id: String? = null
 )
 
 data class ResetPasswordRequest(
