@@ -11,7 +11,7 @@ object ApiConfig {
      * Primary Wi-Fi IP address of your host machine running XAMPP / Apache server.
      * Replace with the output of `ipconfig` (IPv4 Address) on your Windows laptop.
      */
-    var SERVER_IP: String = "10.63.49.163" 
+    var SERVER_IP: String = "10.220.216.163" 
     
     /**
      * Apache web server HTTP port (Default XAMPP port is 80).

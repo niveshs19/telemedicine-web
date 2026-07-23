@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.telemedicine.network.ApiClient
+import com.example.telemedicine.network.ApiConfig
 import com.example.telemedicine.network.models.LoginRequest
 import com.example.telemedicine.ui.navigation.Screen
 import com.example.telemedicine.ui.screens.*
@@ -123,21 +124,7 @@ class MainActivity : ComponentActivity() {
                                         Toast.makeText(this@MainActivity, errorMsg, Toast.LENGTH_LONG).show()
                                     }
                                 } catch (e: Exception) {
-                                    Toast.makeText(this@MainActivity, "Server unreachable. Entering Demo Mode...", Toast.LENGTH_SHORT).show()
-                                    when (role) {
-                                        UserRole.PATIENT -> {
-                                            currentPatientId = id.trim()
-                                            currentPatientName = "Patient $id"
-                                            navController.navigate(Screen.PatientDashboard.route)
-                                        }
-                                        UserRole.DOCTOR -> navController.navigate(Screen.DoctorDashboard.route)
-                                        UserRole.ASHA_WORKER -> navController.navigate(Screen.AshaDashboard.route)
-                                        UserRole.PHARMACIST -> navController.navigate(Screen.PharmacistDashboard.route)
-                                        UserRole.ADMIN -> {
-                                            adminToken = "demo_admin_token"
-                                            navController.navigate("admin_dashboard")
-                                        }
-                                    }
+                                    Toast.makeText(this@MainActivity, "Connection Error: Cannot reach server at ${ApiConfig.SERVER_IP}. Ensure XAMPP is running.", Toast.LENGTH_LONG).show()
                                 } finally {
                                     isLoginLoading = false
                                 }

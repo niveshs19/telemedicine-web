@@ -51,25 +51,7 @@ export const LoginScreen = ({ navigate, role, setGlobalState, globalState }) => 
                 alert(response.message || "Invalid credentials.");
             }
         } catch (e) {
-            console.warn("Server connection offline or blocked by browser mixed content rules. Entering Demo Mode...", e);
-            setGlobalState(prev => ({
-                ...prev,
-                userId: id.trim(),
-                userName: `${role} (${id.trim()})`,
-                role: role,
-                token: 'demo_token'
-            }));
-            if (role === 'PATIENT') navigate('patient_dashboard');
-            else if (role === 'DOCTOR') {
-                setGlobalState(prev => ({
-                    ...prev,
-                    doctorLoginTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                }));
-                navigate('doctor_dashboard');
-            }
-            else if (role === 'ASHA_WORKER') navigate('asha_dashboard');
-            else if (role === 'PHARMACIST') navigate('pharmacist_dashboard');
-            else if (role === 'ADMIN') navigate('admin_dashboard');
+            alert(`Connection Error: Unable to connect to server at ${getApiBaseUrl()}.\n\nEnsure XAMPP Apache is running and Wi-Fi IP is reachable.`);
         } finally {
             setLoading(false);
         }
