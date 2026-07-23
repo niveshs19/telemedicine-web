@@ -139,7 +139,7 @@ fun ForgotPasswordScreen(
                                 errorMessage = null
                                 coroutineScope.launch {
                                     try {
-                                        val response = ApiClient.apiService.forgotPassword(ForgotPasswordRequest(email))
+                                        val response = ApiClient.apiService.forgotPassword(ForgotPasswordRequest(role = initialRole.name, id = email))
                                         if (response.isSuccessful && response.body() != null) {
                                             receivedOtp = response.body()?.otp
                                             userId = response.body()?.id ?: ""
@@ -203,7 +203,7 @@ fun ForgotPasswordScreen(
                         errorMessage = null
                         coroutineScope.launch {
                             try {
-                                val response = ApiClient.apiService.forgotPassword(ForgotPasswordRequest(email))
+                                val response = ApiClient.apiService.forgotPassword(ForgotPasswordRequest(role = initialRole.name, id = email))
                                 if (response.isSuccessful && response.body() != null) {
                                     receivedOtp = response.body()?.otp
                                     errorMessage = "OTP Resent!"
@@ -292,7 +292,7 @@ fun ForgotPasswordScreen(
                             errorMessage = null
                             coroutineScope.launch {
                                 try {
-                                    val response = ApiClient.apiService.resetPassword(ResetPasswordRequest(userId, newPassword))
+                                    val response = ApiClient.apiService.resetPassword(ResetPasswordRequest(id = userId, role = initialRole.name, newPassword = newPassword))
                                     if (response.isSuccessful) {
                                         step = ForgotPasswordStep.SUCCESS
                                     } else {

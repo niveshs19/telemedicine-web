@@ -364,7 +364,7 @@ fun RegistrationScreen(
                                 
                                 val uploadRes = ApiClient.apiService.uploadDocument(part)
                                 if (uploadRes.isSuccessful) {
-                                    uploadedProfilePhotoUrl = uploadRes.body()?.fileUrl
+                                    uploadedProfilePhotoUrl = uploadRes.body()?.filePath
                                 } else {
                                     Toast.makeText(context, "Profile photo upload failed.", Toast.LENGTH_SHORT).show()
                                     isLoading = false
@@ -399,8 +399,8 @@ fun RegistrationScreen(
                                         )
                                         
                                         val uploadRes = ApiClient.apiService.uploadDocument(part)
-                                        if (uploadRes.isSuccessful && uploadRes.body()?.fileUrl != null) {
-                                            urlList.add(uploadRes.body()!!.fileUrl!!)
+                                        if (uploadRes.isSuccessful && uploadRes.body()?.filePath != null) {
+                                            urlList.add(uploadRes.body()!!.filePath!!)
                                         } else {
                                             Toast.makeText(context, "Document upload failed.", Toast.LENGTH_SHORT).show()
                                             isLoading = false
