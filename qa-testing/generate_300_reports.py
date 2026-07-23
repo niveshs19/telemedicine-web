@@ -110,16 +110,16 @@ def build_suite_excel(file_name, sheet_title, test_cases, fill_header):
                 if c_idx in [2, 3, 4, 5, 6, 7, 8]:
                     cell.alignment = Alignment(horizontal="center", vertical="center")
 
-        sheet.append([]) # line 11 blank
-        start_data_row = 13
+        # 9 summary rows (rows 4-12), blank row 13, title row 14, header row 15, data starts row 16
+        start_data_row = 16
     else:
         start_data_row = 2
 
     # Write Headers for test cases
     header_row = start_data_row - 1 if file_name == "load-test-report.xlsx" else 1
     if file_name == "load-test-report.xlsx":
-        sheet.cell(row=header_row, column=1, value="Detailed Load Test Cases (300 Scenarios)").font = Font(name="Segoe UI", size=11, bold=True, color="1F4E78")
-        header_row = start_data_row
+        sheet.cell(row=14, column=1, value="Detailed Load Test Cases (300 Scenarios)").font = Font(name="Segoe UI", size=11, bold=True, color="1F4E78")
+        header_row = 15
 
     for col_num, col_name in enumerate(COLUMNS, start=1):
         cell = sheet.cell(row=header_row, column=col_num, value=col_name)
