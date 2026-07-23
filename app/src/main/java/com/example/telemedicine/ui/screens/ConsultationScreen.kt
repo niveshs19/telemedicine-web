@@ -176,10 +176,18 @@ fun ConsultationScreen(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             IconButton(onClick = { isMicMuted = AgoraManager.toggleMic(isMicMuted) }) {
-                Icon(if (isMicMuted) Icons.Default.MicOff else Icons.Default.Mic, contentDescription = null, tint = Color.White)
+                Icon(if (isMicMuted) Icons.Default.MicOff else Icons.Default.Mic, contentDescription = "Toggle Mute", tint = Color.White)
+            }
+            if (isVideoCall) {
+                IconButton(onClick = { isCameraOff = AgoraManager.toggleCamera(isCameraOff) }) {
+                    Icon(if (isCameraOff) Icons.Default.VideocamOff else Icons.Default.Videocam, contentDescription = "Toggle Camera", tint = if (isCameraOff) Color.Red else Color.White)
+                }
+                IconButton(onClick = { AgoraManager.switchCamera() }) {
+                    Icon(Icons.Default.Cameraswitch, contentDescription = "Switch Camera", tint = Color.White)
+                }
             }
             IconButton(onClick = { onEndCall(record, prescription) }) {
-                Icon(Icons.Default.CallEnd, contentDescription = null, tint = Color.Red)
+                Icon(Icons.Default.CallEnd, contentDescription = "End Call", tint = Color.Red)
             }
         }
     }
