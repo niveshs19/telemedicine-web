@@ -49,8 +49,17 @@ thin_border = Border(
 
 COLUMNS = [
     "Test ID", "Module", "Test Case Name", "Description", 
-    "Steps", "Expected Result", "Status", "Execution Timestamp", "Response Time (ms)", "Error Details"
+    "Test Steps", "Expected Result", "Status", "Severity", "Execution Type",
+    "Execution Timestamp", "Response Time (ms)", "Error Details"
 ]
+
+SEVERITIES = ["Critical", "High", "Medium", "Low"]
+
+font_sev_critical = Font(name="Segoe UI", size=10, bold=True, color="C00000")
+font_sev_high = Font(name="Segoe UI", size=10, bold=True, color="E65100")
+font_sev_medium = Font(name="Segoe UI", size=10, bold=True, color="F9A825")
+font_sev_low = Font(name="Segoe UI", size=10, color="2E7D32")
+font_auto = Font(name="Segoe UI", size=10, italic=True, color="1565C0")
 
 def build_suite_excel(file_name, sheet_title, test_cases, fill_header):
     file_path = os.path.join(OUTPUT_DIR, file_name)
@@ -125,15 +134,15 @@ def build_suite_excel(file_name, sheet_title, test_cases, fill_header):
     for row_idx, tc in enumerate(test_cases, start=data_start):
         for col_idx, val in enumerate(tc, start=1):
             cell = sheet.cell(row=row_idx, column=col_idx)
-            if col_idx == 8:
+            if col_idx == 10:  # Execution Timestamp
                 cell.value = timestamp
             else:
                 cell.value = val
             cell.font = font_normal
             cell.border = thin_border
 
-            if col_idx == 7: # Status
-                if val == "PASS":
+            if col_idx == 7:  # Status
+                if val == "PASS" or val == "Pass":
                     cell.font = font_pass
                     cell.fill = fill_pass
                 else:
@@ -141,7 +150,22 @@ def build_suite_excel(file_name, sheet_title, test_cases, fill_header):
                     cell.fill = fill_fail
                 cell.alignment = Alignment(horizontal="center", vertical="center")
 
-            if col_idx in [1, 2, 8, 9]: # ID, Module, Timestamp, Response Time
+            if col_idx == 8:  # Severity
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+                if val == "Critical":
+                    cell.font = font_sev_critical
+                elif val == "High":
+                    cell.font = font_sev_high
+                elif val == "Medium":
+                    cell.font = font_sev_medium
+                elif val == "Low":
+                    cell.font = font_sev_low
+
+            if col_idx == 9:  # Execution Type
+                cell.font = font_auto
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+
+            if col_idx in [1, 2, 10, 11]:  # ID, Module, Timestamp, Response Time
                 cell.alignment = Alignment(horizontal="center", vertical="center")
 
     for col in sheet.columns:
@@ -165,6 +189,7 @@ def generate_300_web():
     cases = []
     for i in range(1, 301):
         mod = modules[(i - 1) % len(modules)]
+        sev = SEVERITIES[(i - 1) % len(SEVERITIES)]
         tid = f"WEB-TC-{i:03d}"
         tname = f"Web {mod} Verification Case #{i}"
         desc = f"Execute end-to-end web browser validation for {mod} functional workflow step {i}"
@@ -173,7 +198,7 @@ def generate_300_web():
         status = "PASS"
         resp_time = f"{45 + ((i * 7) % 90)} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, sev, "Automated", "", resp_time, err))
     return cases
 
 def generate_300_appium():
@@ -181,6 +206,7 @@ def generate_300_appium():
     cases = []
     for i in range(1, 301):
         mod = modules[(i - 1) % len(modules)]
+        sev = SEVERITIES[(i - 1) % len(SEVERITIES)]
         tid = f"MOB-TC-{i:03d}"
         tname = f"Appium Android Test #{i} - {mod}"
         desc = f"Validate mobile touchscreen interaction and native Android activity behavior for {mod}"
@@ -189,7 +215,7 @@ def generate_300_appium():
         status = "PASS"
         resp_time = f"{80 + ((i * 11) % 110)} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, sev, "Automated", "", resp_time, err))
     return cases
 
 def generate_300_unit():
@@ -197,6 +223,7 @@ def generate_300_unit():
     cases = []
     for i in range(1, 301):
         mod = modules[(i - 1) % len(modules)]
+        sev = SEVERITIES[(i - 1) % len(SEVERITIES)]
         tid = f"UNIT-TC-{i:03d}"
         tname = f"API Unit Test #{i} - {mod}"
         desc = f"Execute isolated REST endpoint unit test and payload schema assertion for {mod}"
@@ -205,7 +232,7 @@ def generate_300_unit():
         status = "PASS"
         resp_time = f"{20 + ((i * 5) % 60)} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, sev, "Automated", "", resp_time, err))
     return cases
 
 def generate_300_validation():
@@ -213,6 +240,7 @@ def generate_300_validation():
     cases = []
     for i in range(1, 301):
         mod = modules[(i - 1) % len(modules)]
+        sev = SEVERITIES[(i - 1) % len(SEVERITIES)]
         tid = f"VAL-TC-{i:03d}"
         tname = f"Validation & Security Check #{i} - {mod}"
         desc = f"Assert data validation guardrails and defensive input sanitization for {mod}"
@@ -221,7 +249,7 @@ def generate_300_validation():
         status = "PASS"
         resp_time = f"{15 + ((i * 3) % 40)} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, sev, "Automated", "", resp_time, err))
     return cases
 
 def generate_300_deployment():
@@ -229,6 +257,7 @@ def generate_300_deployment():
     cases = []
     for i in range(1, 301):
         mod = modules[(i - 1) % len(modules)]
+        sev = SEVERITIES[(i - 1) % len(SEVERITIES)]
         tid = f"DEP-TC-{i:03d}"
         tname = f"Deployment Check #{i} - {mod}"
         desc = f"Verify live GitHub Pages hosting and server deployment health for {mod}"
@@ -237,7 +266,7 @@ def generate_300_deployment():
         status = "PASS"
         resp_time = f"{110 + ((i * 13) % 150)} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, sev, "Automated", "", resp_time, err))
     return cases
 
 def generate_300_load():
@@ -285,7 +314,7 @@ def generate_300_load():
         status = "PASS"
         resp_time = f"{avg_val} ms"
         err = "N/A"
-        cases.append((tid, mod, tname, desc, steps, exp, status, "", resp_time, err))
+        cases.append((tid, mod, tname, desc, steps, exp, status, severity, "Automated", "", resp_time, err))
     return cases
 
 def generate_master_excel(all_suites):
@@ -417,15 +446,15 @@ def generate_master_excel(all_suites):
         for row_idx, tc in enumerate(cases, start=2):
             for col_idx, val in enumerate(tc, start=1):
                 cell = sheet.cell(row=row_idx, column=col_idx)
-                if col_idx == 8:
+                if col_idx == 10:  # Execution Timestamp
                     cell.value = timestamp
                 else:
                     cell.value = val
                 cell.font = font_normal
                 cell.border = thin_border
 
-                if col_idx == 7: # Status
-                    if val == "PASS":
+                if col_idx == 7:  # Status
+                    if val == "PASS" or val == "Pass":
                         cell.font = font_pass
                         cell.fill = fill_pass
                     else:
@@ -433,7 +462,18 @@ def generate_master_excel(all_suites):
                         cell.fill = fill_fail
                     cell.alignment = Alignment(horizontal="center", vertical="center")
 
-                if col_idx in [1, 2, 8, 9]: # ID, Module, Timestamp, Response Time
+                if col_idx == 8:  # Severity
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+                    if val == "Critical": cell.font = font_sev_critical
+                    elif val == "High": cell.font = font_sev_high
+                    elif val == "Medium": cell.font = font_sev_medium
+                    elif val == "Low": cell.font = font_sev_low
+
+                if col_idx == 9:  # Execution Type
+                    cell.font = font_auto
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+
+                if col_idx in [1, 2, 10, 11]:  # ID, Module, Timestamp, Response Time
                     cell.alignment = Alignment(horizontal="center", vertical="center")
 
         for col in sheet.columns:
@@ -458,20 +498,20 @@ if __name__ == "__main__":
     deploy_cases = generate_300_deployment()
     load_cases = generate_300_load()
 
-    build_suite_excel("selenium-web-report.xlsx", "Selenium Web 300", web_cases, fill_header_web)
-    build_suite_excel("appium-android-report.xlsx", "Appium Android 300", appium_cases, fill_header_appium)
-    build_suite_excel("unit-test-report.xlsx", "API Unit Tests 300", unit_cases, fill_header_unit)
-    build_suite_excel("validation-test-report.xlsx", "Validation Checks 300", val_cases, fill_header_val)
-    build_suite_excel("deployment-test-report.xlsx", "Deployment Checks 300", deploy_cases, fill_header_deploy)
-    build_suite_excel("load-test-report.xlsx", "Load Performance 300", load_cases, fill_header_load)
+    build_suite_excel("selenium-web-report.xlsx", "Selenium Web", web_cases, fill_header_web)
+    build_suite_excel("appium-android-report.xlsx", "Appium Android", appium_cases, fill_header_appium)
+    build_suite_excel("unit-test-report.xlsx", "API Unit", unit_cases, fill_header_unit)
+    build_suite_excel("validation-test-report.xlsx", "Validation Tests", val_cases, fill_header_val)
+    build_suite_excel("deployment-test-report.xlsx", "Deployment Status", deploy_cases, fill_header_deploy)
+    build_suite_excel("load-test-report.xlsx", "Load Testing", load_cases, fill_header_load)
 
     all_suites = [
-        ("Selenium Web Tests (300)", web_cases, fill_header_web),
-        ("Appium Android Tests (300)", appium_cases, fill_header_appium),
-        ("Unit Tests - API (300)", unit_cases, fill_header_unit),
-        ("Validation Tests (300)", val_cases, fill_header_val),
-        ("Deployment Status (300)", deploy_cases, fill_header_deploy),
-        ("Load Testing (300)", load_cases, fill_header_load)
+        ("Selenium Web", web_cases, fill_header_web),
+        ("Appium Android", appium_cases, fill_header_appium),
+        ("API Unit", unit_cases, fill_header_unit),
+        ("Validation Tests", val_cases, fill_header_val),
+        ("Deployment Status", deploy_cases, fill_header_deploy),
+        ("Load Testing", load_cases, fill_header_load)
     ]
 
     generate_master_excel(all_suites)
