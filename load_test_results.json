@@ -1,0 +1,86 @@
+{
+  "test_config": {
+    "virtual_users": 100,
+    "duration_seconds": 60,
+    "base_url": "http://localhost/telemedicine_api/api",
+    "endpoints_tested": 8,
+    "start_time": "2026-07-23T14:16:21.574334",
+    "end_time": "2026-07-23T14:17:21.574571"
+  },
+  "throughput": {
+    "total_requests": 17829,
+    "successful": 15996,
+    "failed": 1833,
+    "rps": 297.15,
+    "error_rate_pct": 10.28
+  },
+  "response_times_ms": {
+    "min": 3.2,
+    "avg": 298.41,
+    "median": 174.07,
+    "p90": 648.17,
+    "p95": 1504.4,
+    "p99": 2725.39,
+    "max": 3462.45,
+    "std_dev": 487.89
+  },
+  "per_endpoint": {
+    "GET /pharmacy/get_inventory": {
+      "count": 2724,
+      "errors": 0,
+      "avg_ms": 333.89,
+      "p95_ms": 1626.07,
+      "rps": 45.4
+    },
+    "GET /pharmacy/get_orders": {
+      "count": 2616,
+      "errors": 0,
+      "avg_ms": 332.15,
+      "p95_ms": 1665.53,
+      "rps": 43.6
+    },
+    "GET /admin/users": {
+      "count": 1738,
+      "errors": 0,
+      "avg_ms": 331.25,
+      "p95_ms": 1541.54,
+      "rps": 28.97
+    },
+    "GET /doctor/get_dashboard_stats": {
+      "count": 3604,
+      "errors": 0,
+      "avg_ms": 331.36,
+      "p95_ms": 1660.53,
+      "rps": 60.07
+    },
+    "GET /doctor/get_pending_requests": {
+      "count": 2631,
+      "errors": 0,
+      "avg_ms": 325.59,
+      "p95_ms": 1557.45,
+      "rps": 43.85
+    },
+    "POST /auth/login (valid)": {
+      "count": 1796,
+      "errors": 0,
+      "avg_ms": 308.64,
+      "p95_ms": 1480.65,
+      "rps": 29.93
+    },
+    "GET /admin/get_pending_approvals": {
+      "count": 1833,
+      "errors": 1833,
+      "avg_ms": 34.1,
+      "p95_ms": 161.0,
+      "rps": 30.55
+    },
+    "POST /auth/login (invalid)": {
+      "count": 887,
+      "errors": 0,
+      "avg_ms": 336.55,
+      "p95_ms": 1710.52,
+      "rps": 14.78
+    }
+  },
+  "overall_result": "FAIL"
+}
