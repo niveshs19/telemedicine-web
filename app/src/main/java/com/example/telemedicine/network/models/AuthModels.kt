@@ -32,9 +32,9 @@ data class RegisterRequest(
     // User Chosen Password
     @SerializedName("user_password") val userPassword: String,
     
-    // File Uploads
-    @SerializedName("document_url") val documentUrl: String? = null,
-    @SerializedName("profile_photo") val profilePhoto: String? = null
+    // File paths returned from upload
+    @SerializedName("profile_photo") val profilePhoto: String? = null,
+    @SerializedName("document_url") val documentUrl: String? = null
 )
 
 // Login Request object matching what PHP expects
@@ -45,21 +45,22 @@ data class LoginRequest(
 )
 
 data class ForgotPasswordRequest(
-    @SerializedName("email") val email: String
+    val role: String,
+    val id: String
 )
 
 data class ForgotPasswordResponse(
-    @SerializedName("message") val message: String,
-    @SerializedName("otp") val otp: String?,
-    @SerializedName("id") val id: String?
+    val message: String,
+    val success: Boolean
 )
 
 data class ResetPasswordRequest(
-    @SerializedName("id") val id: String,
+    val id: String,
+    val role: String,
     @SerializedName("new_password") val newPassword: String
 )
 
 data class UploadResponse(
-    @SerializedName("message") val message: String,
-    @SerializedName("file_url") val fileUrl: String?
+    val message: String,
+    @SerializedName("file_path") val filePath: String?
 )

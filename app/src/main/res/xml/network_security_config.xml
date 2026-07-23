@@ -11,6 +11,8 @@
         <domain includeSubdomains="true">127.0.0.1</domain>
         <domain includeSubdomains="true">localhost</domain>
         <!-- Permit all local IPv4 Wi-Fi private address ranges -->
+        <domain includeSubdomains="true">10.220.216.163</domain>
+        <domain includeSubdomains="true">192.168.1.13</domain>
         <domain includeSubdomains="true">192.168.0.0</domain>
         <domain includeSubdomains="true">10.0.0.0</domain>
         <domain includeSubdomains="true">172.16.0.0</domain>

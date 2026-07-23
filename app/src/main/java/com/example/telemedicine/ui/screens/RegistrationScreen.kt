@@ -93,10 +93,16 @@ fun RegistrationScreen(
         containerColor = bgColor,
         topBar = {
             TopAppBar(
-                title = { Text("Register as ${if(role == UserRole.ASHA_WORKER) "ASHA Worker" else role.name.lowercase().replaceFirstChar { it.uppercase() }}", fontWeight = FontWeight.Bold) },
+                title = { 
+                    Text(
+                        "Register as ${if(role == UserRole.ASHA_WORKER) "ASHA Worker" else role.name.lowercase().replaceFirstChar { it.uppercase() }}", 
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    ) 
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.Black)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = bgColor)
@@ -140,7 +146,7 @@ fun RegistrationScreen(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "Gender",
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
                     modifier = Modifier.padding(bottom = 4.dp)
@@ -159,6 +165,8 @@ fun RegistrationScreen(
                             Text(
                                 text = option,
                                 fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black,
                                 modifier = Modifier.padding(start = 2.dp)
                             )
                         }
@@ -174,14 +182,16 @@ fun RegistrationScreen(
                     OutlinedTextField(
                         value = doctorType,
                         onValueChange = {},
-                        label = { Text("Doctor Type (Specialty)") },
+                        label = { Text("Doctor Type (Specialty)", color = Color.Black, fontWeight = FontWeight.Bold) },
                         modifier = Modifier.fillMaxWidth(),
                         readOnly = true,
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedContainerColor = inputBg,
                             focusedContainerColor = inputBg,
                             focusedBorderColor = primaryBlue,
-                            unfocusedBorderColor = Color.Transparent
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black
                         ),
                         shape = RoundedCornerShape(12.dp),
                         trailingIcon = {
@@ -223,13 +233,14 @@ fun RegistrationScreen(
             }
 
             if (role == UserRole.PATIENT) {
-                val availableStates = com.example.telemedicine.data.LocationData.stateDistrictMap.keys.toList()
-                val availableDistricts = com.example.telemedicine.data.LocationData.stateDistrictMap[state] ?: emptyList()
+                val availableStates = remember { com.example.telemedicine.data.LocationData.stateDistrictMap.keys.toList() }
+                val availableDistricts = remember(state) { com.example.telemedicine.data.LocationData.stateDistrictMap[state] ?: emptyList() }
 
-                SearchableDropdown(
+                LocationSelectorField(
                     label = "State",
+                    selectedValue = state,
                     options = availableStates,
-                    selectedOption = state,
+                    placeholder = "Select State",
                     onOptionSelected = { newState ->
                         if (state != newState) {
                             state = newState
@@ -238,10 +249,11 @@ fun RegistrationScreen(
                     }
                 )
 
-                SearchableDropdown(
+                LocationSelectorField(
                     label = "District",
+                    selectedValue = district,
                     options = availableDistricts,
-                    selectedOption = district,
+                    placeholder = if (state.isEmpty()) "Select State First" else "Select District",
                     onOptionSelected = { district = it }
                 )
                 

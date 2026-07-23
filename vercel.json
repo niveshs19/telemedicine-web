@@ -4,6 +4,18 @@
   "trailingSlash": false,
   "routes": [
     {
+      "src": "/web/css/(.*)",
+      "dest": "/web/css/$1"
+    },
+    {
+      "src": "/web/js/(.*)",
+      "dest": "/web/js/$1"
+    },
+    {
+      "src": "/web/assets/(.*)",
+      "dest": "/web/assets/$1"
+    },
+    {
       "src": "/css/(.*)",
       "dest": "/web/css/$1"
     },
@@ -14,6 +26,10 @@
     {
       "src": "/assets/(.*)",
       "dest": "/web/assets/$1"
+    },
+    {
+      "src": "/web/(.*)",
+      "dest": "/web/index.html"
     },
     {
       "src": "/(.*)",

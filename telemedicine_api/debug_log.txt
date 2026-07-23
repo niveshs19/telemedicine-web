@@ -1,0 +1,2 @@
+2026-07-23 06:52:17 RAW: {"role":"DOCTOR","name":"Dr. Test Specialist","phone":"9988776655","email":"drtest@example.com","user_password":"doc123","doctor_type":"General Medicine","document_url":"\/telemedicine_api\/uploads\/DOC_medical_license.pdf","profile_photo":"\/telemedicine_api\/uploads\/DOC_profile.jpg"}
+2026-07-23 06:52:18 SUCCESS: Inserted DOC212317

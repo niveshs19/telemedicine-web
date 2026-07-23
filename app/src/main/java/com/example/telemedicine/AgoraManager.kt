@@ -79,7 +79,7 @@ object AgoraManager {
 
         if (enableVideo) {
             eng.enableVideo()
-            // Optimize video quality/performance for smoother calls
+            eng.startPreview()
             val videoConfig = io.agora.rtc2.video.VideoEncoderConfiguration(
                 io.agora.rtc2.video.VideoEncoderConfiguration.VD_640x360,
                 io.agora.rtc2.video.VideoEncoderConfiguration.FRAME_RATE.FRAME_RATE_FPS_30,
@@ -91,21 +91,23 @@ object AgoraManager {
             eng.disableVideo()
         }
         eng.setChannelProfile(Constants.CHANNEL_PROFILE_COMMUNICATION)
+        eng.setClientRole(Constants.CLIENT_ROLE_BROADCASTER)
 
         val options = ChannelMediaOptions().apply {
             channelProfile = Constants.CHANNEL_PROFILE_COMMUNICATION
+            clientRoleType = Constants.CLIENT_ROLE_BROADCASTER
             publishCameraTrack = enableVideo
             publishMicrophoneTrack = true
             autoSubscribeVideo = enableVideo
             autoSubscribeAudio = true
         }
 
-        // Passing an empty token ("") works for testing-mode (no token) projects.
         eng.joinChannel("", channelName, 0, options)
     }
 
     /** Binds a [SurfaceView] to display the LOCAL camera feed. */
     fun setupLocalVideo(surfaceView: SurfaceView) {
+        surfaceView.setZOrderMediaOverlay(true)
         engine?.setupLocalVideo(
             VideoCanvas(surfaceView, VideoCanvas.RENDER_MODE_HIDDEN, 0)
         )
@@ -114,6 +116,7 @@ object AgoraManager {
 
     /** Binds a [SurfaceView] to display a REMOTE user's video feed. */
     fun setupRemoteVideo(surfaceView: SurfaceView, uid: Int) {
+        surfaceView.setZOrderMediaOverlay(false)
         engine?.setupRemoteVideo(
             VideoCanvas(surfaceView, VideoCanvas.RENDER_MODE_HIDDEN, uid)
         )
@@ -129,6 +132,7 @@ object AgoraManager {
     fun toggleCamera(currentlyOff: Boolean): Boolean {
         if (currentlyOff) {
             engine?.enableLocalVideo(true)
+            engine?.startPreview()
         } else {
             engine?.enableLocalVideo(false)
         }

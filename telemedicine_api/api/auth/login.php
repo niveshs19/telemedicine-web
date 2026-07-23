@@ -2,11 +2,20 @@
 // C:\xampp\htdocs\telemedicine_api\api\auth\login.php
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-include_once '../../config/database.php';
-require_once '../admin/jwt_helper.php'; // Include custom JWT helper
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
+
+include_once __DIR__ . '/../../config/database.php';
+if (file_exists(__DIR__ . '/../admin/jwt_helper.php')) {
+    require_once __DIR__ . '/../admin/jwt_helper.php';
+} else if (file_exists(__DIR__ . '/jwt_helper.php')) {
+    require_once __DIR__ . '/jwt_helper.php';
+}
 
 $data = json_decode(file_get_contents("php://input"));
 
@@ -18,7 +27,7 @@ if (!empty($data->id) && !empty($data->password) && !empty($data->role)) {
     $role = htmlspecialchars(strip_tags($data->role));
     $password = $data->password;
 
-    $query = "SELECT id, name, password, role, status FROM users WHERE id = :id AND role = :role LIMIT 0,1";
+    $query = "SELECT id, name, password, role, status FROM users WHERE (id = :id OR email = :id) AND role = :role LIMIT 0,1";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':id', $id);
     $stmt->bindParam(':role', $role);

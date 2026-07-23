@@ -133,25 +133,31 @@ export const DoctorDashboard = ({ navigate, setGlobalState, globalState }) => {
 export const ConsultationScreen = ({ navigate, setGlobalState, globalState }) => {
     const request = globalState.currentRequest;
     const isDoctor = globalState.role === 'DOCTOR';
-    const isVideoCall = request?.mode?.toLowerCase() === "video";
+    const isVideoCall = request?.mode ? request.mode.toLowerCase().includes("video") : true;
 
     const [record, setRecord] = useState('');
     const [prescription, setPrescription] = useState('');
     const [micMuted, setMicMuted] = useState(false);
     const [cameraOff, setCameraOff] = useState(false);
     const [callStatus, setCallStatus] = useState("Initializing Agora...");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Patient side pulls notes and prescriptions in real-time
+    // Real-time status polling for notes, prescriptions, and auto call termination sync
     useEffect(() => {
         let interval;
-        if (!isDoctor && request) {
+        if (request) {
             interval = setInterval(async () => {
                 try {
                     const res = await apiGet(`patient/check_request_status.php?request_id=${request.id}`);
                     if (res.notes) setRecord(res.notes);
                     if (res.prescription) setPrescription(res.prescription);
+                    if (res.status === 'Completed') {
+                        // Call was cut by the other participant - auto disconnect on this end as well
+                        handleEndCall();
+                    }
                 } catch(e) {}
-            }, 3000);
+            }, 2000);
         }
         return () => clearInterval(interval);
     }, [request]);
@@ -166,7 +172,10 @@ export const ConsultationScreen = ({ navigate, setGlobalState, globalState }) =>
             localContainerId: "local-video-container",
             remoteContainerId: "remote-video-container",
             onRemoteUserJoined: () => {},
-            onRemoteUserOffline: () => {},
+            onRemoteUserOffline: () => {
+                // When remote user disconnects, auto cut call on this end too
+                handleEndCall();
+            },
             onStatusChange: (status) => setCallStatus(status)
         });
 
@@ -186,36 +195,45 @@ export const ConsultationScreen = ({ navigate, setGlobalState, globalState }) =>
     };
 
     const handleUpdateNotes = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
         try {
+            const pName = request.patientName || request.patient_name || 'Patient';
+            const pId = request.patientId || request.patient_id || 'PID-UNKNOWN';
+
             await apiPost('doctor/update_request_status.php', {
                 request_id: request.id,
                 status: 'Accepted',
                 notes: record,
-                prescription: prescription
+                prescription: prescription,
+                patient_name: pName,
+                patient_id: pId
             });
-            if (prescription.trim()) {
-                await apiPost('pharmacy/submit_order.php', {
-                    patient_name: request.patientName,
-                    medicines: prescription,
-                    email: '',
-                    requester_id: request.patientId
-                });
-            }
-            alert("Record updated successfully.");
+            alert("Record updated successfully!");
         } catch(e) {
+            console.error(e);
             alert("Error updating record.");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     const handleEndCall = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
         try {
-            await apiPost('doctor/update_request_status.php', {
-                request_id: request.id,
-                status: 'Completed',
-                notes: record,
-                prescription: prescription
-            });
             if (isDoctor) {
+                const pName = request.patientName || request.patient_name || 'Patient';
+                const pId = request.patientId || request.patient_id || 'PID-UNKNOWN';
+
+                await apiPost('doctor/update_request_status.php', {
+                    request_id: request.id,
+                    status: 'Completed',
+                    notes: record,
+                    prescription: prescription,
+                    patient_name: pName,
+                    patient_id: pId
+                });
                 setGlobalState(prev => ({ ...prev, doctorPatientsSeen: prev.doctorPatientsSeen + 1 }));
                 navigate('doctor_dashboard');
             } else {
@@ -223,6 +241,8 @@ export const ConsultationScreen = ({ navigate, setGlobalState, globalState }) =>
             }
         } catch(e) {
             navigate(isDoctor ? 'doctor_dashboard' : 'patient_dashboard');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -285,26 +305,26 @@ export const ConsultationScreen = ({ navigate, setGlobalState, globalState }) =>
                     </div>
 
                     <div class="space-y-2">
-                        <label class="block text-sm font-semibold text-gray-700">Diagnosis / Medical Notes</label>
+                        <label class="block text-sm font-bold text-gray-800">Diagnosis / Medical Notes</label>
                         <textarea 
                             rows="4"
                             value=${record}
                             readOnly=${!isDoctor}
                             onChange=${e => setRecord(e.target.value)}
                             placeholder="Write medical history and findings..."
-                            class="w-full bg-inputBg rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:bg-white focus:ring-1 focus:ring-primary transition-colors"
+                            class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 font-bold focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                         ></textarea>
                     </div>
 
                     <div class="space-y-2">
-                        <label class="block text-sm font-semibold text-gray-700">Prescribed Drugs</label>
+                        <label class="block text-sm font-bold text-gray-800">Prescribed Drugs</label>
                         <textarea 
                             rows="3"
                             value=${prescription}
                             readOnly=${!isDoctor}
                             onChange=${e => setPrescription(e.target.value)}
                             placeholder="E.g., Paracetamol 500mg (10 tablets)"
-                            class="w-full bg-inputBg rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:bg-white focus:ring-1 focus:ring-primary transition-colors"
+                            class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 font-bold focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                         ></textarea>
                     </div>
                 </div>

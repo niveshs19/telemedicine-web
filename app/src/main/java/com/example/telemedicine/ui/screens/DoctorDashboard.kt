@@ -120,25 +120,53 @@ fun ConsultationRequestItem(
     onAccept: (ConsultationRequest) -> Unit,
     onDecline: (ConsultationRequest) -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    var isProcessing by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth(),
         ) {
-            Text(request.patientName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("Age: ${request.patientAge} | ${request.mode} Call")
-            Text("Specialty: ${request.specialty}", color = MaterialTheme.colorScheme.secondary)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(request.patientName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text("Age: ${request.patientAge} | Mode: ${request.mode}", fontSize = 14.sp, color = Color.Gray)
+                }
+                
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = request.specialty,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
             
             if (request.mode == "ASHA Request" && !request.notes.isNullOrEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = request.notes,
+                        text = "ASHA Notes: ${request.notes}",
                         modifier = Modifier.padding(12.dp),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -146,24 +174,49 @@ fun ConsultationRequestItem(
                 }
             }
             
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
-                    onClick = { onDecline(request) },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
+                    onClick = { 
+                        if (!isProcessing) {
+                            isProcessing = true
+                            onDecline(request) 
+                        }
+                    },
+                    enabled = !isProcessing,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFEA5455))
                 ) {
-                    Text("Decline")
+                    Icon(Icons.Default.Close, contentDescription = "Decline Request", modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Decline", fontWeight = FontWeight.Bold)
                 }
+
                 Spacer(modifier = Modifier.width(12.dp))
+
                 Button(
-                    onClick = { onAccept(request) },
+                    onClick = { 
+                        if (!isProcessing) {
+                            isProcessing = true
+                            onAccept(request) 
+                        }
+                    },
+                    enabled = !isProcessing,
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF28C76F))
                 ) {
-                    Text("Accept")
+                    if (isProcessing) {
+                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Default.Check, contentDescription = "Accept Request", modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Accept", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

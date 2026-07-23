@@ -383,7 +383,7 @@ fun ForgotPasswordScreen(
 @Composable
 fun ColumnScope.SupportOptionsFooter() {
     Spacer(modifier = Modifier.weight(1f))
-    Divider(color = Color.LightGray.copy(alpha = 0.5f))
+    HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f))
     Spacer(modifier = Modifier.height(16.dp))
     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

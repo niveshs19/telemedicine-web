@@ -4,8 +4,6 @@ import androidx.compose.runtime.mutableStateListOf
 import com.example.telemedicine.network.ApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 
 data class PharmacyOrder(
     val id: String,
@@ -39,7 +37,7 @@ object PharmacyRepository {
             try {
                 val response = ApiClient.apiService.submitPharmacyOrder(payload)
                 if (response.isSuccessful) {
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) { fetchOrders() }
+                    fetchOrders()
                     true
                 } else false
             } catch (e: Exception) {
@@ -58,7 +56,7 @@ object PharmacyRepository {
                         val idx = pendingOrders.indexOfFirst { it.id == orderId }
                         if (idx != -1) pendingOrders[idx] = pendingOrders[idx].copy(status = "Confirmed")
                     }
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) { fetchOrders() }
+                    fetchOrders()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -75,7 +73,7 @@ object PharmacyRepository {
                         val idx = pendingOrders.indexOfFirst { it.id == orderId }
                         if (idx != -1) pendingOrders[idx] = pendingOrders[idx].copy(status = "Rejected")
                     }
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) { fetchOrders() }
+                    fetchOrders()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -107,7 +105,7 @@ object PharmacyRepository {
             try {
                 val response = ApiClient.apiService.addMedicine(item)
                 if (response.isSuccessful) {
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) { fetchInventory() }
+                    fetchInventory()
                     true
                 } else false
             } catch (e: Exception) {
@@ -124,23 +122,20 @@ object PharmacyRepository {
                 if (response.isSuccessful) {
                     val billId = response.body()?.id
                     if (billId != null) {
-                        // Send email asynchronously without blocking the UI
-                        kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
-                            try {
-                                ApiClient.apiService.sendBillEmail(mapOf("bill_id" to billId))
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
+                        // Send email
+                        try {
+                            ApiClient.apiService.sendBillEmail(mapOf("bill_id" to billId))
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
                     }
                     // Optimistically remove from UI to avoid flickering
-                    pendingOrders.removeAll { it.id == request.orderId }
-                    
-                    // Run fetches asynchronously so UI doesn't block!
-                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
-                        fetchOrders()
-                        fetchInventory()
+                    withContext(Dispatchers.Main) {
+                        pendingOrders.removeAll { it.id == request.orderId }
                     }
+                    
+                    fetchOrders()
+                    fetchInventory()
                     Pair(true, "Bill Generated Successfully")
                 } else {
                     val errBody = response.errorBody()?.string() ?: "Failed to generate bill."

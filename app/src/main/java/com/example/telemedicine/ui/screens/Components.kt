@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -420,53 +422,155 @@ fun MultipleDocumentUploadField(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchableDropdown(
+fun LocationSelectorField(
     label: String,
+    selectedValue: String,
     options: List<String>,
-    selectedOption: String,
+    placeholder: String = "Select $label",
     onOptionSelected: (String) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var showSheet by remember { mutableStateOf(false) }
+    val primaryBlue = Color(0xFF3AB8F9)
+    val inputBg = Color(0xFFF0F3F5)
 
-    val filteredOptions = options.filter { it.contains(selectedOption, ignoreCase = true) }
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        OutlinedTextField(
-            value = selectedOption,
-            onValueChange = {
-                onOptionSelected(it)
-                expanded = true
-            },
-            label = { Text(label) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF3AB8F9),
-                unfocusedContainerColor = Color(0xFFF0F3F5),
-                focusedContainerColor = Color(0xFFF0F3F5),
-                unfocusedBorderColor = Color.Transparent
-            ),
-            shape = RoundedCornerShape(12.dp),
-            trailingIcon = {
-                IconButton(onClick = { expanded = !expanded }) {
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Dropdown")
-                }
-            }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = Color.Black
         )
-        // Show DropdownMenu if expanded and there are options matching the text (or if we just click the arrow)
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.85f).heightIn(max = 250.dp)
+        Spacer(modifier = Modifier.height(4.dp))
+        
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clickable { showSheet = true },
+            shape = RoundedCornerShape(12.dp),
+            color = inputBg,
+            border = BorderStroke(1.dp, if (selectedValue.isNotEmpty()) primaryBlue else Color.Transparent)
         ) {
-            filteredOptions.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option, fontSize = 16.sp, modifier = Modifier.padding(vertical = 8.dp)) },
-                    onClick = {
-                        onOptionSelected(option)
-                        expanded = false
-                    }
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = selectedValue.ifEmpty { placeholder },
+                    color = if (selectedValue.isNotEmpty()) Color.Black else Color(0xFF94A3B8),
+                    fontSize = 15.sp,
+                    fontWeight = if (selectedValue.isNotEmpty()) FontWeight.SemiBold else FontWeight.Normal
                 )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    tint = Color(0xFF64748B)
+                )
+            }
+        }
+    }
+
+    if (showSheet) {
+        var searchQuery by remember { mutableStateOf("") }
+        val filteredOptions = remember(searchQuery, options) {
+            if (searchQuery.isBlank()) options
+            else options.filter { it.contains(searchQuery, ignoreCase = true) }
+        }
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            sheetState = sheetState,
+            containerColor = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.85f)
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Select $label",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                    IconButton(onClick = { showSheet = false }) {
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.Gray)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search $label...", color = Color(0xFF94A3B8)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = primaryBlue,
+                        unfocusedBorderColor = Color(0xFFE2E8F0),
+                        focusedContainerColor = Color(0xFFF8FAFC),
+                        unfocusedContainerColor = Color(0xFFF8FAFC)
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(filteredOptions, key = { it }) { item ->
+                        val isSelected = item == selectedValue
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onOptionSelected(item)
+                                    showSheet = false
+                                },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (isSelected) primaryBlue.copy(alpha = 0.12f) else Color.Transparent
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = item,
+                                    fontSize = 16.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) primaryBlue else Color.Black
+                                )
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = primaryBlue,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                    }
+                }
             }
         }
     }

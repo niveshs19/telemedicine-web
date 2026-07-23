@@ -75,10 +75,11 @@ if (!empty($data->role) && !empty($data->name) && !empty($data->phone)) {
     $userPassword = isset($data->user_password) ? $data->user_password : '';
     $hashedPassword = password_hash($userPassword, PASSWORD_BCRYPT);
 
-    $email = isset($data->email) ? htmlspecialchars(strip_tags($data->email)) : '';
+    $profilePhoto = isset($data->profile_photo) ? htmlspecialchars(strip_tags($data->profile_photo)) : NULL;
+    $documentUrl = isset($data->document_url) ? htmlspecialchars(strip_tags($data->document_url)) : NULL;
 
-    $query = "INSERT INTO users (id, role, name, phone, email, aadhar, address, password, age, gender, doctor_type, state, district, health_history) 
-              VALUES (:id, :role, :name, :phone, :email, :aadhar, :address, :password, :age, :gender, :doctor_type, :state, :district, :health_history)";
+    $query = "INSERT INTO users (id, role, name, phone, email, aadhar, address, password, age, gender, doctor_type, state, district, health_history, profile_photo, document_url) 
+              VALUES (:id, :role, :name, :phone, :email, :aadhar, :address, :password, :age, :gender, :doctor_type, :state, :district, :health_history, :profile_photo, :document_url)";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':id', $generatedId);
     $stmt->bindParam(':role', $role);
@@ -94,6 +95,8 @@ if (!empty($data->role) && !empty($data->name) && !empty($data->phone)) {
     $stmt->bindParam(':state', $state);
     $stmt->bindParam(':district', $district);
     $stmt->bindParam(':health_history', $healthHistory);
+    $stmt->bindParam(':profile_photo', $profilePhoto);
+    $stmt->bindParam(':document_url', $documentUrl);
 
     try {
         if ($stmt->execute()) {

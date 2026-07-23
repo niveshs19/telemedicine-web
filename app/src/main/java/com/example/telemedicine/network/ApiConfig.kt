@@ -3,9 +3,7 @@ package com.example.telemedicine.network
 /**
  * Centralized API & Networking Configuration
  * 
- * Change [SERVER_IP] to your laptop's current local Wi-Fi IP address (e.g., "192.168.1.100").
- * This single change updates all REST API endpoints, image upload/download URLs, and network calls
- * across the entire application without needing a USB cable connection or ADB port forwarding.
+ * Updated to latest Wi-Fi IPv4 address: 10.63.49.163
  */
 object ApiConfig {
     
@@ -13,7 +11,7 @@ object ApiConfig {
      * Primary Wi-Fi IP address of your host machine running XAMPP / Apache server.
      * Replace with the output of `ipconfig` (IPv4 Address) on your Windows laptop.
      */
-    var SERVER_IP: String = "192.168.1.100" // Set your Wi-Fi IPv4 address here
+    var SERVER_IP: String = "10.63.49.163" 
     
     /**
      * Apache web server HTTP port (Default XAMPP port is 80).
@@ -36,13 +34,13 @@ object ApiConfig {
         }
 
     /**
-     * Dynamic Base URL for uploading & downloading image assets, prescriptions, and certificates.
+     * Dynamic Base URL for assets.
      */
     val IMAGE_BASE_URL: String
         get() = if (SERVER_PORT == 80) {
-            "http://$SERVER_IP"
+            "http://$SERVER_IP/telemedicine_api"
         } else {
-            "http://$SERVER_IP:$SERVER_PORT"
+            "http://$SERVER_IP:$SERVER_PORT/telemedicine_api"
         }
 
     /**
