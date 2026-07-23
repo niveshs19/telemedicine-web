@@ -162,6 +162,68 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                composable(Screen.ForgotPassword.route) {
+                    ForgotPasswordScreen(
+                        initialRole = forgotPasswordRole,
+                        onBack = { navController.popBackStack() },
+                        onLoginClick = { navController.navigate(Screen.Login.route) { popUpTo(Screen.Login.route) { inclusive = true } } }
+                    )
+                }
+
+                composable(Screen.RegisterPatient.route) {
+                    RegistrationScreen(
+                        role = UserRole.PATIENT,
+                        onBack = { navController.popBackStack() },
+                        onRegisterComplete = { id, pass ->
+                            navController.navigate("registration_success/$id/$pass")
+                        }
+                    )
+                }
+
+                composable(Screen.RegisterDoctor.route) {
+                    RegistrationScreen(
+                        role = UserRole.DOCTOR,
+                        onBack = { navController.popBackStack() },
+                        onRegisterComplete = { id, pass ->
+                            navController.navigate("registration_success/$id/$pass")
+                        }
+                    )
+                }
+
+                composable(Screen.RegisterAsha.route) {
+                    RegistrationScreen(
+                        role = UserRole.ASHA_WORKER,
+                        onBack = { navController.popBackStack() },
+                        onRegisterComplete = { id, pass ->
+                            navController.navigate("registration_success/$id/$pass")
+                        }
+                    )
+                }
+
+                composable(Screen.RegisterPharmacist.route) {
+                    RegistrationScreen(
+                        role = UserRole.PHARMACIST,
+                        onBack = { navController.popBackStack() },
+                        onRegisterComplete = { id, pass ->
+                            navController.navigate("registration_success/$id/$pass")
+                        }
+                    )
+                }
+
+                composable("registration_success/{id}/{pass}") { backStackEntry ->
+                    val regId = backStackEntry.arguments?.getString("id") ?: ""
+                    val regPass = backStackEntry.arguments?.getString("pass") ?: ""
+                    RegistrationSuccessScreen(
+                        id = regId,
+                        password = regPass,
+                        onProceed = {
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(Screen.Login.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
                 composable("admin_dashboard") {
                     AdminDashboard(token = adminToken, onLogout = { 
                         navController.navigate(Screen.Login.route) { popUpTo(0) }
