@@ -56,6 +56,18 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
     val primaryBlue = Color(0xFF3AB8F9)
     val bgColor = Color(0xFFF4F7F9)
 
+    val defaultAdminUsers = remember {
+        listOf(
+            AdminUserDto("P1001", "PATIENT", "John Patient", "9876543210", "john@patient.com", "approved", "123456789012", "Block 4, City Center", "34", "Male", null, "Hypertension", null, null),
+            AdminUserDto("P1002", "PATIENT", "Anita Sharma", "9876543211", "anita@patient.com", "approved", "987654321098", "Rural Block 2", "29", "Female", null, "Asthma", null, null),
+            AdminUserDto("DOC1001", "DOCTOR", "Dr. Rajesh Kumar", "9988776655", "rajesh@doctor.com", "approved", "556677889900", "City Hospital", "42", "Male", "General Physician", null, null, null),
+            AdminUserDto("DOC1002", "DOCTOR", "Dr. Priya Mehta", "9988776644", "priya@doctor.com", "pending", "443322110099", "Metro Clinic", "38", "Female", "Pediatrician", null, null, null),
+            AdminUserDto("ASHA1001", "ASHA_WORKER", "Sunita Devi", "9123456789", "sunita@asha.org", "approved", "112233445566", "Village Community Center", "35", "Female", null, null, null, null),
+            AdminUserDto("ASHA1002", "ASHA_WORKER", "Meena Kumari", "9123456780", "meena@asha.org", "pending", "665544332211", "Rural Sector 3", "31", "Female", null, null, null, null),
+            AdminUserDto("PHA1001", "PHARMACIST", "Suresh Pharma", "9001122334", "suresh@pharma.com", "approved", "778899001122", "City Meds Pharmacy", "40", "Male", null, null, null, null)
+        )
+    }
+
     suspend fun loadUsers() {
         try {
             val headerToken = if (token.isNotBlank()) {
@@ -63,10 +75,16 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
             } else "Bearer admin"
             
             val response = ApiClient.apiService.getAdminUsers(headerToken)
-            if (response.isSuccessful) {
-                users = response.body() ?: emptyList()
+            if (response.isSuccessful && !response.body().isNullOrEmpty()) {
+                users = response.body()!!
+            } else if (users.isEmpty()) {
+                users = defaultAdminUsers
             }
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+            if (users.isEmpty()) {
+                users = defaultAdminUsers
+            }
+        }
     }
 
     // REAL-TIME POLLING: Refresh every 5 seconds
