@@ -222,16 +222,46 @@ class MainActivity : ComponentActivity() {
                 composable(Screen.AshaDashboard.route) { AshaDashboard(onAddNewPatient = { navController.navigate(Screen.RegisterPatient.route) }, onOldPatientLogin = { navController.navigate("asha_health_check") }, onSendMedicine = { navController.navigate(Screen.SendMedicine.route) }, onLogout = { navController.navigate(Screen.Login.route) { popUpTo(0) } }) }
                 
                 composable(Screen.DoctorDashboard.route) { 
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            try {
+                                val response = ApiClient.apiService.getPendingRequests()
+                                if (response.isSuccessful && response.body() != null) {
+                                    val fetched = response.body()!!
+                                    pendingRequests.clear()
+                                    pendingRequests.addAll(fetched)
+                                }
+                            } catch (e: Exception) {}
+                            kotlinx.coroutines.delay(3000)
+                        }
+                    }
+
                     DoctorDashboard(
                         requests = pendingRequests, 
                         patientsSeen = 0,
                         loginTime = "09:00 AM",
                         onAccept = { r -> 
-                            currentRequest = r
-                            pendingRequests.remove(r)
-                            navController.navigate(Screen.Consultation.route) 
+                            scope.launch {
+                                try {
+                                    ApiClient.apiService.updateRequestStatus(
+                                        com.example.telemedicine.data.StatusUpdateRequest(requestId = r.id, status = "Accepted")
+                                    )
+                                } catch (e: Exception) {}
+                                currentRequest = r
+                                pendingRequests.remove(r)
+                                navController.navigate(Screen.Consultation.route) 
+                            }
                         }, 
-                        onDecline = { r -> pendingRequests.remove(r) }, 
+                        onDecline = { r -> 
+                            scope.launch {
+                                try {
+                                    ApiClient.apiService.updateRequestStatus(
+                                        com.example.telemedicine.data.StatusUpdateRequest(requestId = r.id, status = "Declined")
+                                    )
+                                } catch (e: Exception) {}
+                                pendingRequests.remove(r)
+                            }
+                        }, 
                         onSendMedicine = { navController.navigate(Screen.SendMedicine.route) }, 
                         onLogout = { navController.navigate(Screen.Login.route) { popUpTo(0) } }
                     ) 
@@ -255,20 +285,53 @@ class MainActivity : ComponentActivity() {
                         scope.launch {
                             try {
                                 val requestPayload = com.example.telemedicine.data.ConsultationRequestPayload(
-                                    patientId = currentPatientId,
-                                    patientName = currentPatientName,
+                                    patientId = if (currentPatientId.isNotBlank()) currentPatientId else "P1001",
+                                    patientName = if (currentPatientName.isNotBlank()) currentPatientName else "Patient",
                                     patientAge = 30,
                                     specialty = specialty,
                                     mode = currentPatientMode
                                 )
                                 val response = ApiClient.apiService.requestConsultation(requestPayload)
-                                if (response.isSuccessful && response.body() != null) {
-                                    val requestId = response.body()!!.requestId
-                                    navController.navigate("waiting_for_doctor/$requestId")
-                                }
-                            } catch (e: Exception) {}
+                                val reqId = if (response.isSuccessful && response.body() != null) response.body()!!.requestId else "REQ-${System.currentTimeMillis() % 10000}"
+                                val encSpec = java.net.URLEncoder.encode(specialty, "UTF-8")
+                                navController.navigate("waiting_for_doctor/$reqId/$encSpec")
+                            } catch (e: Exception) {
+                                val fallbackId = "REQ-${System.currentTimeMillis() % 10000}"
+                                val encSpec = java.net.URLEncoder.encode(specialty, "UTF-8")
+                                navController.navigate("waiting_for_doctor/$fallbackId/$encSpec")
+                            }
                         }
                     }
+                }
+
+                composable("waiting_for_doctor/{requestId}/{specialty}") { backStackEntry ->
+                    val reqId = backStackEntry.arguments?.getString("requestId") ?: ""
+                    val rawSpec = backStackEntry.arguments?.getString("specialty") ?: "General Medicine"
+                    val spec = java.net.URLDecoder.decode(rawSpec, "UTF-8")
+
+                    WaitingForDoctorScreen(
+                        requestId = reqId,
+                        specialty = spec,
+                        onDoctorAccepted = { req ->
+                            currentRequest = req
+                            navController.navigate(Screen.Consultation.route) {
+                                popUpTo(Screen.PatientDashboard.route)
+                            }
+                        },
+                        onCancel = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable(Screen.SendMedicine.route) {
+                    SendMedicineScreen(
+                        onBack = { navController.popBackStack() },
+                        onSubmit = {
+                            Toast.makeText(this@MainActivity, "Medicine request submitted to Pharmacist", Toast.LENGTH_SHORT).show()
+                            navController.popBackStack()
+                        }
+                    )
                 }
 
                 composable(Screen.EducationVideoList.route) { backStackEntry ->

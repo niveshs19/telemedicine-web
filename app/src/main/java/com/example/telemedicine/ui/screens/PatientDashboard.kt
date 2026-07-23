@@ -259,3 +259,65 @@ fun WaitingAreaScreen(
         }
     }
 }
+
+@Composable
+fun WaitingForDoctorScreen(
+    requestId: String,
+    specialty: String,
+    onDoctorAccepted: (com.example.telemedicine.data.ConsultationRequest) -> Unit,
+    onCancel: () -> Unit
+) {
+    var statusText by remember { mutableStateOf("Connecting to an available doctor...") }
+    val primaryBlue = Color(0xFF3AB8F9)
+
+    LaunchedEffect(requestId) {
+        while (true) {
+            try {
+                val response = com.example.telemedicine.network.ApiClient.apiService.checkRequestStatus(requestId)
+                if (response.isSuccessful && response.body() != null) {
+                    val status = response.body()!!.status
+                    if (status != null && status.equals("Accepted", ignoreCase = true)) {
+                        statusText = "Doctor connected! Entering Consultation Room..."
+                        val req = com.example.telemedicine.data.ConsultationRequest(
+                            id = requestId,
+                            patientId = "P1001",
+                            patientName = "Patient",
+                            patientAge = 30,
+                            specialty = specialty,
+                            mode = "Video",
+                            status = "Accepted"
+                        )
+                        onDoctorAccepted(req)
+                        break
+                    } else if (status != null && status.equals("Declined", ignoreCase = true)) {
+                        statusText = "Doctor was unavailable. Please try another specialty."
+                        break
+                    }
+                }
+            } catch (e: Exception) {}
+            kotlinx.coroutines.delay(3000)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(64.dp), color = primaryBlue, strokeWidth = 4.dp)
+        Spacer(modifier = Modifier.height(32.dp))
+        Text("Waiting for Doctor", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(statusText, fontSize = 16.sp, color = Color.Gray, textAlign = TextAlign.Center)
+        Spacer(modifier = Modifier.height(8.dp))
+        Surface(color = primaryBlue.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp)) {
+            Text("Specialty: $specialty", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = primaryBlue, fontWeight = FontWeight.Bold)
+        }
+        Spacer(modifier = Modifier.height(48.dp))
+        OutlinedButton(onClick = onCancel, shape = RoundedCornerShape(12.dp)) {
+            Text("Cancel Request")
+        }
+    }
+}
