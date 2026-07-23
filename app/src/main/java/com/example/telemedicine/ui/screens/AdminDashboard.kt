@@ -58,13 +58,13 @@ fun AdminDashboard(token: String, onLogout: () -> Unit) {
 
     val defaultAdminUsers = remember {
         listOf(
-            AdminUserDto("P1001", "PATIENT", "John Patient", "9876543210", "john@patient.com", "approved", "123456789012", "Block 4, City Center", "34", "Male", null, "Hypertension", null, null),
-            AdminUserDto("P1002", "PATIENT", "Anita Sharma", "9876543211", "anita@patient.com", "approved", "987654321098", "Rural Block 2", "29", "Female", null, "Asthma", null, null),
-            AdminUserDto("DOC1001", "DOCTOR", "Dr. Rajesh Kumar", "9988776655", "rajesh@doctor.com", "approved", "556677889900", "City Hospital", "42", "Male", "General Physician", null, null, null),
-            AdminUserDto("DOC1002", "DOCTOR", "Dr. Priya Mehta", "9988776644", "priya@doctor.com", "pending", "443322110099", "Metro Clinic", "38", "Female", "Pediatrician", null, null, null),
-            AdminUserDto("ASHA1001", "ASHA_WORKER", "Sunita Devi", "9123456789", "sunita@asha.org", "approved", "112233445566", "Village Community Center", "35", "Female", null, null, null, null),
-            AdminUserDto("ASHA1002", "ASHA_WORKER", "Meena Kumari", "9123456780", "meena@asha.org", "pending", "665544332211", "Rural Sector 3", "31", "Female", null, null, null, null),
-            AdminUserDto("PHA1001", "PHARMACIST", "Suresh Pharma", "9001122334", "suresh@pharma.com", "approved", "778899001122", "City Meds Pharmacy", "40", "Male", null, null, null, null)
+            AdminUserDto(id = "P1001", name = "John Patient", email = "john@patient.com", phone = "9876543210", role = "PATIENT", status = "approved", age = "34", gender = "Male", aadhar = "123456789012", address = "Block 4, City Center", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "P1002", name = "Anita Sharma", email = "anita@patient.com", phone = "9876543211", role = "PATIENT", status = "approved", age = "29", gender = "Female", aadhar = "987654321098", address = "Rural Block 2", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "DOC1001", name = "Dr. Rajesh Kumar", email = "rajesh@doctor.com", phone = "9988776655", role = "DOCTOR", status = "approved", age = "42", gender = "Male", aadhar = "556677889900", address = "City Hospital", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "DOC1002", name = "Dr. Priya Mehta", email = "priya@doctor.com", phone = "9988776644", role = "DOCTOR", status = "pending", age = "38", gender = "Female", aadhar = "443322110099", address = "Metro Clinic", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "ASHA1001", name = "Sunita Devi", email = "sunita@asha.org", phone = "9123456789", role = "ASHA_WORKER", status = "approved", age = "35", gender = "Female", aadhar = "112233445566", address = "Village Community Center", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "ASHA1002", name = "Meena Kumari", email = "meena@asha.org", phone = "9123456780", role = "ASHA_WORKER", status = "pending", age = "31", gender = "Female", aadhar = "665544332211", address = "Rural Sector 3", documentUrl = null, profilePhoto = null),
+            AdminUserDto(id = "PHA1001", name = "Suresh Pharma", email = "suresh@pharma.com", phone = "9001122334", role = "PHARMACIST", status = "approved", age = "40", gender = "Male", aadhar = "778899001122", address = "City Meds Pharmacy", documentUrl = null, profilePhoto = null)
         )
     }
 
