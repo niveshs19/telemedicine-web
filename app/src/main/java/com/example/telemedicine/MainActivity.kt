@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
     fun TelemedicineApp() {
         val navController = rememberNavController()
         val scope = rememberCoroutineScope()
-        
+        var selectedRole by remember { mutableStateOf(UserRole.PATIENT) }
         var currentPatientMode by remember { mutableStateOf("Video") }
         var currentLanguage by remember { mutableStateOf("English") }
         var currentRequest by remember { mutableStateOf<ConsultationRequest?>(null) }
@@ -64,10 +64,19 @@ class MainActivity : ComponentActivity() {
             NavHost(navController = navController, startDestination = Screen.Splash.route) {
                 composable(Screen.Splash.route) {
                     SplashScreen(onTimeout = {
-                        navController.navigate(Screen.Login.route) {
+                        navController.navigate(Screen.RoleSelection.route) {
                             popUpTo(Screen.Splash.route) { inclusive = true }
                         }
                     })
+                }
+
+                composable(Screen.RoleSelection.route) {
+                    RoleSelectionScreen(
+                        onRoleSelected = { role ->
+                            selectedRole = role
+                            navController.navigate(Screen.Login.route)
+                        }
+                    )
                 }
 
                 composable(Screen.Login.route) {
@@ -77,6 +86,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     LoginScreen(
+                        initialRole = selectedRole,
                         onLogin = { role, id, password ->
                             if (id.isBlank() || password.isBlank()) {
                                 Toast.makeText(this@MainActivity, "Enter ID and Password", Toast.LENGTH_SHORT).show()
@@ -129,7 +139,7 @@ class MainActivity : ComponentActivity() {
                             navController.navigate(Screen.ForgotPassword.route)
                         },
                         onChangeRole = {
-                            // Logic to reset or switch initial role if needed
+                            navController.navigate(Screen.RoleSelection.route)
                         }
                     )
                 }

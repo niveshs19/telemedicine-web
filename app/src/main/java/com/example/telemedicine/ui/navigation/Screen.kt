@@ -2,6 +2,7 @@ package com.example.telemedicine.ui.navigation
 
 sealed class Screen(val route: String) {
     object Splash : Screen("splash")
+    object RoleSelection : Screen("role_selection")
     object Login : Screen("login")
     object ForgotPassword : Screen("forgot_password")
     object RegisterPatient : Screen("register_patient")
