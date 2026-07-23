@@ -228,6 +228,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: web/
+        continue-on-error: true
 
       - name: Deploy directly to GitHub Pages
         id: deployment
