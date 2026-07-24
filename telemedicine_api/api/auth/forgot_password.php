@@ -24,54 +24,68 @@ $data = json_decode(file_get_contents("php://input"));
 if (!empty($data->email)) {
     $email = htmlspecialchars(strip_tags($data->email));
 
-    $query = "SELECT id, email FROM users WHERE email = :email LIMIT 0,1";
+    // Search by both email AND user ID so existing users (whose email was not stored) can still recover
+    $query = "SELECT id, email FROM users WHERE email = :email OR id = :id LIMIT 0,1";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':email', $email);
+    $stmt->bindParam(':id', $email);
     $stmt->execute();
 
     if ($stmt->rowCount() > 0) {
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         
         $userId = $row['id'];
+        $userEmail = $row['email'];
         $otp = rand(100000, 999999);
         
-        $mail = new PHPMailer(true);
+        // If the user has a valid email, send OTP via email
+        if (!empty($userEmail) && filter_var($userEmail, FILTER_VALIDATE_EMAIL)) {
+            $mail = new PHPMailer(true);
 
-        try {
-            // Server settings
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com'; 
-            $mail->SMTPAuth   = true;
-            $mail->Username   = 'kalluruniveshreddy@gmail.com'; 
-            $mail->Password   = 'rbkumzhxgkaxgoxj'; 
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port       = 465;
+            try {
+                // Server settings
+                $mail->isSMTP();
+                $mail->Host       = 'smtp.gmail.com'; 
+                $mail->SMTPAuth   = true;
+                $mail->Username   = 'kalluruniveshreddy@gmail.com'; 
+                $mail->Password   = 'rbkumzhxgkaxgoxj'; 
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                $mail->Port       = 465;
 
-            // Recipients
-            $mail->setFrom('kalluruniveshreddy@gmail.com', 'Telemedicine App');
-            $mail->addAddress($email);
+                // Recipients
+                $mail->setFrom('kalluruniveshreddy@gmail.com', 'Telemedicine App');
+                $mail->addAddress($userEmail);
 
-            // Content
-            $mail->isHTML(true);
-            $mail->Subject = 'Telemedicine Password Reset OTP';
-            $mail->Body    = "Your OTP for password reset is: <b>$otp</b>";
+                // Content
+                $mail->isHTML(true);
+                $mail->Subject = 'Telemedicine Password Reset OTP';
+                $mail->Body    = "Your OTP for password reset is: <b>$otp</b>";
 
-            $mail->send();
-            
+                $mail->send();
+                
+                http_response_code(200);
+                echo json_encode(array(
+                    "message" => "OTP sent successfully to email.",
+                    "otp" => (string)$otp,
+                    "id" => $userId
+                ));
+            } catch (Exception $e) {
+                http_response_code(200);
+                echo json_encode(array("message" => "Message could not be sent. Mailer Error: {$mail->ErrorInfo}"));
+            }
+        } else {
+            // User found but has no valid email stored — return OTP directly so they can still reset
             http_response_code(200);
             echo json_encode(array(
-                "message" => "OTP sent successfully to email.",
+                "message" => "User found. OTP generated (email not available on file).",
                 "otp" => (string)$otp,
                 "id" => $userId
             ));
-        } catch (Exception $e) {
-            http_response_code(500);
-            echo json_encode(array("message" => "Message could not be sent. Mailer Error: {$mail->ErrorInfo}"));
         }
     }
     else {
-        http_response_code(404);
-        echo json_encode(array("message" => "User Email not found."));
+        http_response_code(200);
+        echo json_encode(array("message" => "User Email/ID not found. Please check and try again."));
     }
 }
 else {

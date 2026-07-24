@@ -34,6 +34,7 @@ if (!empty($data->role) && !empty($data->name) && !empty($data->phone)) {
     $role = htmlspecialchars(strip_tags($data->role));
     $name = htmlspecialchars(strip_tags($data->name));
     $phone = htmlspecialchars(strip_tags($data->phone));
+    $email = isset($data->email) ? htmlspecialchars(strip_tags($data->email)) : '';
     $aadhar = isset($data->aadhar) ? htmlspecialchars(strip_tags($data->aadhar)) : '';
     $address = isset($data->address) ? htmlspecialchars(strip_tags($data->address)) : '';
     $age = isset($data->age) ? htmlspecialchars(strip_tags($data->age)) : NULL;
