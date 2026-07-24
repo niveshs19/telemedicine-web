@@ -81,7 +81,7 @@ if (!empty($inputValue)) {
                 // Email failed but still return OTP so user can proceed
                 http_response_code(200);
                 echo json_encode(array(
-                    "message" => "Email delivery failed, but here is your OTP.",
+                    "message" => "OTP generated (email delivery failed, use the OTP shown).",
                     "otp" => (string)$otp,
                     "id" => $userId
                 ));
