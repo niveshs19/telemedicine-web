@@ -66,10 +66,11 @@ export const apiPost = async (endpoint, data, token = null) => {
         headers,
         body: JSON.stringify(data)
     });
+    const responseData = await response.json();
     if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
+        return responseData;
     }
-    return response.json();
+    return responseData;
 };
 
 export const apiGet = async (endpoint, token = null) => {

@@ -225,14 +225,15 @@ export const ForgotPasswordScreen = ({ navigate, role, setGlobalState }) => {
             ${step === 1 ? html`
                 <form onSubmit=${handleRequestOtp} class="space-y-6">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Registered Email Address</label>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Registered Email or User ID</label>
                         <input 
-                            type="email"
+                            type="text"
                             value=${email}
                             onChange=${e => setEmail(e.target.value)}
-                            placeholder="Enter your email"
+                            placeholder="Enter your email or User ID (e.g. PID123456)"
                             class="w-full bg-inputBg rounded-xl px-4 py-3.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all"
                         />
+                        <p class="text-xs text-gray-400 mt-1">You can use your registered email address or your system-generated User ID</p>
                     </div>
                     <button 
                         type="submit" 
