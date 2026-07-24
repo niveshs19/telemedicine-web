@@ -21,8 +21,16 @@ require_once '../SMTP.php';
 
 $data = json_decode(file_get_contents("php://input"));
 
+// Accept both 'email' (web) and 'id' (Android app) fields
+$inputValue = '';
 if (!empty($data->email)) {
-    $email = htmlspecialchars(strip_tags($data->email));
+    $inputValue = $data->email;
+} elseif (!empty($data->id)) {
+    $inputValue = $data->id;
+}
+
+if (!empty($inputValue)) {
+    $email = htmlspecialchars(strip_tags($inputValue));
 
     // Search by both email AND user ID so existing users (whose email was not stored) can still recover
     $query = "SELECT id, email FROM users WHERE email = :email OR id = :id LIMIT 0,1";
@@ -90,6 +98,6 @@ if (!empty($data->email)) {
 }
 else {
     http_response_code(400);
-    echo json_encode(array("message" => "Incomplete data. Email is required."));
+    echo json_encode(array("message" => "Incomplete data. Email or ID is required."));
 }
 ?>
