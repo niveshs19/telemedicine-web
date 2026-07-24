@@ -12,7 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 include_once '../../config/database.php';
 
-$query = "SELECT id, patient_name, medicines, status, created_at FROM pharmacy_orders ORDER BY created_at DESC";
+// Ensure created_at column exists
+try {
+    $conn->exec("ALTER TABLE pharmacy_orders ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
+} catch (\Exception $e) {}
+
+$query = "SELECT id, patient_name, medicines, requester_id, email, status, created_at FROM pharmacy_orders GROUP BY id ORDER BY created_at DESC";
 $stmt = $conn->prepare($query);
 $stmt->execute();
 
