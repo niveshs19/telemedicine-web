@@ -78,8 +78,13 @@ if (!empty($inputValue)) {
                     "id" => $userId
                 ));
             } catch (Exception $e) {
+                // Email failed but still return OTP so user can proceed
                 http_response_code(200);
-                echo json_encode(array("message" => "Message could not be sent. Mailer Error: {$mail->ErrorInfo}"));
+                echo json_encode(array(
+                    "message" => "Email delivery failed, but here is your OTP.",
+                    "otp" => (string)$otp,
+                    "id" => $userId
+                ));
             }
         } else {
             // User found but has no valid email stored — return OTP directly so they can still reset
